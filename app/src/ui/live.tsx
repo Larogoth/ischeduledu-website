@@ -28,6 +28,8 @@ export function LiveTab() {
   const key = JSON.stringify(slice);
   useEffect(() => { document.title = title; }, [title]);
   useEffect(() => {
+    // Safari on an iPad showed a letter in place of the changing icon, so leave it the plain file there.
+    if (/^((?!chrom|android|crios|fxios).)*safari/i.test(navigator.userAgent)) return;
     const svg = box.current!.innerHTML.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
     const icon = document.querySelector<HTMLLinkElement>('link[rel=icon][type="image/svg+xml"]');
     if (icon) icon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;

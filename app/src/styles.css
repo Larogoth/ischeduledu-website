@@ -60,7 +60,7 @@ button:disabled { cursor: default; }
 .back { display: inline-flex; align-items: center; gap: 4px; justify-self: start; color: var(--dim); text-decoration: none; font-weight: 650; margin-bottom: -8px; padding: 4px 0; }
 @media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 208px minmax(0, 1fr); }
-  .nav { position: sticky; top: 0; height: 100dvh; inset: auto; border: 0; border-right: 1px solid var(--line); grid-template-columns: 1fr; align-content: start; gap: 6px; padding: 22px 14px; }
+  .nav { position: sticky; inset: 0 auto auto; height: 100dvh; border: 0; border-right: 1px solid var(--line); grid-template-columns: 1fr; align-content: start; gap: 6px; padding: 22px 14px; }
   .nav a { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 12px; font-size: 17px; padding: 11px 14px; }
   .nav a:not([aria-current]):hover { background: var(--sunk); }
   .nav .brand { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -.02em; padding: 0 6px 18px; }
@@ -108,6 +108,9 @@ button:disabled { cursor: default; }
 input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), select { width: 100%; min-height: 46px; padding: 8px 12px 6px; border: 1.5px solid var(--field); border-radius: 12px; background: var(--card); min-width: 0; }
 input::placeholder { color: var(--dim); opacity: .8; }
 select { appearance: none; padding-right: 36px; text-overflow: ellipsis; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%237a8398' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 11px center; }
+/* Left to itself, Safari on iPhone and iPad makes these wider than their space and centers the text. */
+input:is([type=time], [type=date]) { appearance: none; -webkit-appearance: none; text-align: left; }
+input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 input.time { font-variant-numeric: tabular-nums; font-weight: 600; }
 @media (max-width: 379px) { input.time::-webkit-calendar-picker-indicator { display: none; } }
 input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red); }
@@ -198,6 +201,8 @@ input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red
 .tl:not(.compact) .tl-block.slim span { grid-column: 2; grid-row: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 480px) { .tl:not(.compact) .tl-block.slim { column-gap: 8px; } .tl:not(.compact) .tl-block.slim :is(span, em) { font-size: 14px; } }
 .tl:not(.compact) .tl-block.slim em { grid-column: 3; }
+/* With room to spare, shorten a long name before the times. */
+@media (min-width: 481px) { .tl:not(.compact) .tl-block.slim { grid-template-columns: minmax(0, max-content) max-content minmax(max-content, 1fr) auto; } .tl:not(.compact) .tl-block.slim em { text-align: right; } }
 .tl:not(.compact) .tl-block.slim .icon { grid-column: 4; grid-row: 1; }
 .tl-block.past { background: color-mix(in srgb, var(--paper) 28%, var(--card)) !important; color: var(--ink) !important; }
 .tl-block.live { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--ink); z-index: 1; }
