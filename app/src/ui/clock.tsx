@@ -56,20 +56,17 @@ export function AppleClock({ now, until, color, numbers = true, seconds = true }
   );
 }
 
-/** The logo. Its hands and slice can be set to a real time. */
-export function Logo({ size = 34, from = 0, to = 120, color = "#FFD02E", stem = "var(--stem)", tile = false }: {
-  size?: number; from?: number; to?: number; color?: string; stem?: string; tile?: boolean;
-}) {
+/** The logo. It never moves: at this size, live hands are hard to tell from the mark itself. */
+export function Logo({ size = 34 }: { size?: number }) {
   const clip = useId();
   return (
     <svg className="logo" width={size} height={size} viewBox="0 0 512 512" aria-hidden="true">
-      {tile && <rect width="512" height="512" rx="112" fill="#A9DDFF" />}
       <clipPath id={clip}><path d={APPLE} /></clipPath>
-      <path d="M258 172C254 138 262 104 288 82" fill="none" stroke={stem} strokeWidth="22" strokeLinecap="round" />
+      <path d="M258 172C254 138 262 104 288 82" fill="none" stroke="var(--stem)" strokeWidth="22" strokeLinecap="round" />
       <path d="M248 118C196 122 158 96 150 44C204 38 244 66 248 118Z" fill="#1E9E5A" />
       <path d={APPLE} fill="#E5342B" />
-      <path clipPath={`url(#${clip})`} d={slicePath(from, to)} fill={color} />
-      <path d={`M${hand(from, 112)}L${CENTER.join(" ")}L${hand(to, 84)}`} fill="none" stroke="#fff" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" />
+      <path clipPath={`url(#${clip})`} d={slicePath(0, 120)} fill="#FFD02E" />
+      <path d={`M${hand(0, 112)}L${CENTER.join(" ")}L${hand(120, 84)}`} fill="none" stroke="#fff" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx={CENTER[0]} cy={CENTER[1]} r="25" fill="#fff" />
     </svg>
   );

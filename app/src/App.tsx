@@ -15,7 +15,7 @@ import { Today } from "./screens/Today";
 import { Icon, type IconName } from "./ui/bits";
 import { Logo } from "./ui/clock";
 import { AskHost } from "./ui/dialogs";
-import { LiveLogo, LiveTab } from "./ui/live";
+import { LiveTitle, NavNow } from "./ui/live";
 
 const NAV: [string, IconName, string][] = [["/today", "today", "Today"], ["/calendar", "calendar", "Calendar"], ["/schedules", "list", "Schedules"], ["/settings", "gear", "Settings"]];
 const IS_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -93,8 +93,9 @@ export function App() {
       {board ? <Board /> : (
         <div className="shell">
           <nav className="nav" aria-label="Main">
-            <a className="brand" href="#/today" aria-label="iSchedulEDU, today"><LiveLogo /><span>iSchedul<b>EDU</b></span></a>
+            <a className="brand" href="#/today" aria-label="iSchedulEDU, today"><Logo /><span>iSchedul<b>EDU</b></span></a>
             {NAV.map(([to, icon, label]) => <a key={to} href={`#${to}`} aria-current={at.startsWith(to) ? "page" : undefined}><Icon name={icon} size={24} />{label}</a>)}
+            {route !== "/today" && <NavNow />}
           </nav>
           <div className="content">
             {demo && <aside className="banner" aria-label="Sample"><span>This is a sample. Nothing here is saved.</span><button className="btn small" onClick={() => { setDemo(false); go("/build"); }}>Set up mine</button><button className="btn small plain" onClick={() => { setDemo(false); replace("/today"); }}>Leave sample</button></aside>}
@@ -103,7 +104,7 @@ export function App() {
           </div>
         </div>
       )}
-      <LiveTab />
+      <LiveTitle />
       <AskHost />
       <Ringing />
       <Toasts />
