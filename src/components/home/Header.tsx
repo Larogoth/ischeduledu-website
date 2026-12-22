@@ -126,6 +126,16 @@ const Header = () => {
             </div>
           </div>
           
+          <div>
+            <a
+              href="/app/"
+              className="inline-flex items-center justify-center rounded-2xl bg-[#FFD02E] hover:bg-[#F2BE0C] text-[#16182B] text-xl font-bold px-8 py-4 shadow-2xl"
+            >
+              Open the web app
+            </a>
+            <p className="mt-2 text-foreground/70">Works on any phone, tablet, Chromebook or computer</p>
+          </div>
+
           <a 
             href="https://apps.apple.com/us/app/ischeduledu/id6504114850?itscg=30200&itsct=apps_box_badge" 
             target="_blank" 

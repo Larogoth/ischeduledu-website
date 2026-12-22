@@ -5,15 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run app:build",
     "build:dev": "vite build --mode development",
-    "build:netlify": "vite build && node scripts/prerender.js",
+    "build:netlify": "vite build && node scripts/prerender.js && npm run app:build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "app:dev": "vite --config vite.app.config.ts",
+    "app:build": "vite build --config vite.app.config.ts",
+    "app:test": "vitest run --root app && tsc -p app/tsconfig.json"
   },
   "dependencies": {
     "@babel/runtime": "^7.27.6",
     "@hookform/resolvers": "^3.9.0",
+    "@netlify/blobs": "8.2.0",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-alert-dialog": "^1.1.1",
     "@radix-ui/react-aspect-ratio": "^1.1.0",
@@ -51,10 +55,12 @@
     "embla-carousel-react": "^8.3.0",
     "esbuild": "^0.25.8",
     "input-otp": "^1.2.4",
+    "jsqr": "1.4.0",
     "lucide-react": "^0.462.0",
     "minimatch": "^10.0.3",
     "next-themes": "^0.3.0",
     "pako": "^2.1.0",
+    "qrcode-generator": "1.4.4",
     "react": "^18.3.1",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18.3.1",
@@ -69,6 +75,7 @@
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^0.9.3",
     "vite": "^5.4.19",
+    "web-push": "3.6.7",
     "zod": "^3.23.8",
     "zustand": "^5.0.6"
   },
@@ -89,6 +96,7 @@
     "tailwindcss": "^3.4.17",
     "terser": "^5.43.1",
     "typescript": "^5.5.3",
-    "typescript-eslint": "^8.38.0"
+    "typescript-eslint": "^8.38.0",
+    "vitest": "2.1.9"
   }
 }
