@@ -196,6 +196,7 @@ input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red
 .tl-block .icon { grid-row: 2; grid-column: 2; justify-self: end; }
 .tl:not(.compact) .tl-block.slim { grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-content: center; padding-block: 2px 0; }
 .tl:not(.compact) .tl-block.slim span { grid-column: 2; grid-row: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) { .tl:not(.compact) .tl-block.slim { column-gap: 8px; } .tl:not(.compact) .tl-block.slim :is(span, em) { font-size: 14px; } }
 .tl:not(.compact) .tl-block.slim em { grid-column: 3; }
 .tl:not(.compact) .tl-block.slim .icon { grid-column: 4; grid-row: 1; }
 .tl-block.past { background: color-mix(in srgb, var(--paper) 28%, var(--card)) !important; color: var(--ink) !important; }
