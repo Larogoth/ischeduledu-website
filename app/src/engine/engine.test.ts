@@ -220,6 +220,13 @@ describe("safety", () => {
     expect(c.swaps).toEqual({});
     expect(c.schedules[0].blocks).toEqual([]);
   });
+  it("moves the sample day to the current time in the evening and on weekends", () => {
+    for (const day of ["2026-09-15", "2026-09-19"]) for (let m = 0; m < 1440; m += 7) {
+      const { phase, next } = momentAt(planFor(sampleData(day, m), day).blocks, m);
+      expect(phase === "class" || (next && next.start - m <= 465)).toBeTruthy();
+    }
+    expect(momentAt(planFor(sampleData("2026-09-19", 1080), "2026-09-19").blocks, 1080).phase).toBe("class");
+  });
   it("writes a PDF", () => {
     const s = new TextDecoder("latin1").decode(toPdf(sampleData("2026-09-14").schedules[0], false));
     expect(s.startsWith("%PDF-1.4")).toBe(true);

@@ -28,4 +28,4 @@ startRinger();
 keepBellsInStep();
 registerWorker();
 // Ask the browser not to clear schedules when it's short of space.
-void navigator.storage?.persist?.();
+navigator.storage?.persist?.().catch(() => {});

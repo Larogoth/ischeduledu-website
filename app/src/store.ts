@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { cleanData, emptyData, sampleData } from "./engine/defaults";
+import { isoOf, minutesNow } from "./engine/time";
 import type { Data, Schedule } from "./engine/types";
 
 const KEY = "ischeduledu:data";
@@ -65,7 +66,8 @@ export function updateWithUndo(message: string, patch: Parameters<typeof update>
 export function setDemo(on: boolean) {
   demo = on;
   if (on) {
-    data = sampleData();
+    const now = new Date();
+    data = sampleData(isoOf(now), minutesNow(now));
     listeners.forEach((f) => f());
   } else {
     data = load();

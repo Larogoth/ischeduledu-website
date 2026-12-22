@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- reads files and links of unknown shape */
 import { addDays, dateOf, isoOf, parseTime } from "./time";
+import { momentAt, planFor } from "./resolve";
 import { LETTERS, type Data, type Schedule } from "./types";
 
 export function emptyData(today = isoOf(new Date())): Data {
@@ -81,8 +82,8 @@ export function cleanData(raw: unknown): Data {
   };
 }
 
-/** A believable day, for looking around before setting anything up. */
-export function sampleData(today = isoOf(new Date())): Data {
+/** A believable week, for looking around before setting anything up. */
+export function sampleData(today = isoOf(new Date()), now?: number): Data {
   const d = emptyData(today);
   const make = (id: string, name: string, rows: [string, string, string, string, boolean?][]): Schedule => ({
     id, name,
@@ -108,5 +109,11 @@ export function sampleData(today = isoOf(new Date())): Data {
   for (let i = 1; i <= 5; i++) d.week[i].plan = "reg";
   d.rotation = { ...d.rotation, on: true, plans: { A: "reg", B: "blk" } };
   d.daysOff = { [addDays(today, 16)]: "Staff training" };
+  if (now !== undefined && momentAt(planFor(d, today).blocks, now).phase !== "class") {
+    // Evenings and weekends: move the day to the current time, so there's a countdown to see.
+    const { blocks, name } = d.schedules[0];
+    const shift = Math.min(Math.max(Math.round(now) - 500, -blocks[0].start), 1439 - blocks[blocks.length - 1].end);
+    d.changes = { [today]: { from: name, note: "Moved to the current time, so you can see it running", blocks: blocks.map((b) => ({ ...b, start: b.start + shift, end: b.end + shift })) } };
+  }
   return cleanData(d);
 }

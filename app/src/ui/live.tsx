@@ -29,7 +29,8 @@ export function LiveTab() {
   useEffect(() => { document.title = title; }, [title]);
   useEffect(() => {
     const svg = box.current!.innerHTML.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
-    document.querySelector<HTMLLinkElement>('link[rel=icon][type="image/svg+xml"]')!.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    const icon = document.querySelector<HTMLLinkElement>('link[rel=icon][type="image/svg+xml"]');
+    if (icon) icon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   }, [key]);
   return <div hidden ref={box}><Logo {...slice} stem="#16182B" tile /></div>;
 }
