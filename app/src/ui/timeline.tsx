@@ -32,12 +32,19 @@ export function Timeline({ lanes, compact = false, scrollToNow = false }: { lane
   const scale = elasticScale(all, from, to, compact ? 1.05 : 1.35, compact ? 24 : 40);
   const hours: Minutes[] = [];
   for (let h = from; h <= to; h += 60) hours.push(h);
+  // The current time's tag sits in the same column as the hours, so an hour right beside it is left out.
+  const now = compact ? undefined : lanes[0].now;
+  const hidden = (h: Minutes) => now !== undefined && now >= from && now <= to && Math.abs(scale.y(h) - scale.y(now)) < 20;
+
+  const slim = (b: Block) => scale.y(b.end) - scale.y(b.start) < 52;
+  // Across a one-line class the line would strike out its name. The tag and the outline say enough there.
+  const tagOnly = (l: Lane) => !compact && l.blocks.some((b) => l.now !== undefined && l.now >= b.start && l.now < b.end && slim(b));
 
   return (
     <div className={`tl${compact ? " compact" : ""}`} style={{ "--lanes": lanes.length } as React.CSSProperties}>
       {lanes.some((l) => l.head) && <div className="tl-heads"><span />{lanes.map((l) => <div key={l.iso}>{l.head}</div>)}</div>}
       <div className="tl-body" style={{ height: scale.height }}>
-        {hours.map((h) => (
+        {hours.filter((h) => !hidden(h)).map((h) => (
           <div key={h} className="tl-hour" style={{ top: scale.y(h) }}>
             <span>{clock24 ? formatTime(h % 1440, true) : formatTime(h).replace(":00", "")}</span>
           </div>
@@ -51,7 +58,7 @@ export function Timeline({ lanes, compact = false, scrollToNow = false }: { lane
                 const height = scale.y(b.end) - top;
                 const state = l.now === undefined ? "" : l.now >= b.end ? " past" : l.now >= b.start ? " live" : "";
                 return (
-                  <li key={b.id} className={`tl-block${state}${height < 52 ? " slim" : ""}`}
+                  <li key={b.id} className={`tl-block${state}${slim(b) ? " slim" : ""}`}
                     style={{ ...paper(b.color), "--paper": b.color, top, height: height - 2, left: `${(col / cols) * 100}%`, width: `calc(${100 / cols}% - 3px)` } as React.CSSProperties}
                     title={`${b.name}, ${formatRange(b.start, b.end, clock24)}`}>
                     <b>{b.name}</b>
@@ -62,7 +69,7 @@ export function Timeline({ lanes, compact = false, scrollToNow = false }: { lane
                 );
               })}
               {l.now !== undefined && l.now >= from && l.now <= to && (
-                <li className="tl-now" ref={line} aria-hidden="true" style={{ top: scale.y(l.now) }}><span>{formatTime(Math.floor(l.now), clock24, false)}</span></li>
+                <li className={`tl-now${tagOnly(l) ? " tag" : ""}`} ref={line} aria-hidden="true" style={{ top: scale.y(l.now) }}><span>{formatTime(Math.floor(l.now), clock24, false)}</span></li>
               )}
             </ol>
           ))}

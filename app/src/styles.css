@@ -60,11 +60,11 @@ button:disabled { cursor: default; }
 .back { display: inline-flex; align-items: center; gap: 4px; justify-self: start; color: var(--dim); text-decoration: none; font-weight: 650; margin-bottom: -8px; padding: 4px 0; }
 @media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 208px minmax(0, 1fr); }
-  .nav { position: sticky; inset: 0 auto auto; height: 100dvh; border: 0; border-right: 1px solid var(--line); grid-template-columns: 1fr; align-content: start; gap: 6px; padding: 22px 14px; }
+  .nav { position: sticky; inset: 0 auto auto; height: 100dvh; border: 0; border-right: 1px solid var(--line); grid-template-columns: 1fr; align-content: start; gap: 6px; padding: 14px; }
   .nav a { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 12px; font-size: 17px; padding: 11px 14px; }
   .nav a:not([aria-current]):hover { background: var(--sunk); }
-  .nav .brand { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -.02em; padding: 0 6px 18px; }
-  .nav .brand:hover { background: none; }
+  .nav .brand { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -.02em; padding: 8px 6px; margin-bottom: 12px; }
+  .nav .brand span { padding-top: 3px; line-height: 1; }
   .nav .nav-now { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 0 10px; margin-top: 14px; border: 1px solid var(--line); font-size: 16px; color: var(--ink); }
   .nav-now b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .nav-now span { grid-column: 2; color: var(--dim); }
@@ -210,6 +210,7 @@ input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red
 .tl-block.past { background: color-mix(in srgb, var(--paper) 28%, var(--card)) !important; color: var(--ink) !important; }
 .tl-block.live { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--ink); z-index: 1; }
 .tl-now { position: absolute; left: -4px; right: -4px; height: 0; border-top: 2.5px solid var(--now); z-index: 3; pointer-events: none; }
+.tl-now.tag { border-color: transparent; }
 .tl-now span { position: absolute; right: calc(100% + 1px); top: -1.5px; translate: 0 -50%; background: var(--now); color: #fff; font-size: 13px; font-weight: 750; line-height: 1; padding: 5px 6px 3px; border-radius: 7px; font-variant-numeric: tabular-nums; }
 :root[data-theme="dark"] .tl-now span { color: #16182B; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tl-now span { color: #16182B; } }

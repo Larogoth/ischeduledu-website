@@ -22,12 +22,8 @@ const wrap = (inner, { bg, radius = 0, scale = 1, size = 512 } = {}) =>
   `<g transform="translate(${256 - 256 * scale} ${256 - 250 * scale}) scale(${scale})">${inner}</g></svg>`;
 
 const SKY = "#A9DDFF";
-const files = {
-  "logo.svg": wrap(apple()),
-  "favicon.svg": wrap(apple(), { bg: SKY, radius: 112, scale: 0.86 }),
-};
 mkdirSync(out, { recursive: true });
-for (const [name, svg] of Object.entries(files)) writeFileSync(join(out, name), svg);
+writeFileSync(join(out, "logo.svg"), wrap(apple()));
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const b = await chromium.launch();
