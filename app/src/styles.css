@@ -202,7 +202,7 @@ input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red
 @media (max-width: 480px) { .tl:not(.compact) .tl-block.slim { column-gap: 8px; } .tl:not(.compact) .tl-block.slim :is(span, em) { font-size: 14px; } }
 .tl:not(.compact) .tl-block.slim em { grid-column: 3; }
 /* With room to spare, shorten a long name before the times. */
-@media (min-width: 481px) { .tl:not(.compact) .tl-block.slim { grid-template-columns: minmax(0, max-content) max-content minmax(max-content, 1fr) auto; } .tl:not(.compact) .tl-block.slim em { text-align: right; } }
+@media (min-width: 481px) { .tl:not(.compact) .tl-block.slim { grid-template-columns: minmax(0, max-content) max-content minmax(max-content, 1fr); } .tl:not(.compact) .tl-block.slim em { text-align: right; } }
 .tl:not(.compact) .tl-block.slim .icon { grid-column: 4; grid-row: 1; }
 .tl-block.past { background: color-mix(in srgb, var(--paper) 28%, var(--card)) !important; color: var(--ink) !important; }
 .tl-block.live { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--ink); z-index: 1; }
