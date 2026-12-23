@@ -9,6 +9,7 @@ import { Choice, Icon, SchedulePick, paper, useNow } from "../ui/bits";
 import { AppleClock, Logo } from "../ui/clock";
 import { Timeline } from "../ui/timeline";
 import { ChangeDay } from "./ChangeDay";
+import { NewSheet } from "./Library";
 import { useState } from "react";
 
 export const countdown = (secs: number) => {
@@ -89,18 +90,22 @@ function Hero({ plan, now }: { plan: DayPlan; now: Date }) {
 }
 
 function Welcome() {
+  const [adding, setAdding] = useState(false);
   return (
-    <main className="page welcome">
-      <Logo size={132} />
-      <h1>Your school day, on the clock</h1>
-      <p>Enter your hours and lunch. iSchedulEDU works out equal classes, counts down each one, and rings at the end.</p>
-      <div className="stack">
-        <button className="btn primary big" onClick={() => go("/build")}>Set up my day</button>
-        <button className="btn big" onClick={() => go("/import")}><Icon name="camera" />Import a schedule</button>
-        <button className="btn plain" onClick={() => setDemo(true)}>Look around with a sample day</button>
-      </div>
-      <p className="fine">Free, works offline, and your schedules stay on this device.</p>
-    </main>
+    <>
+      <main className="page welcome">
+        <Logo size={132} />
+        <h1>Your school day, on the clock</h1>
+        <p>Make equal classes or enter your own bell times. iSchedulEDU counts down each class and rings at the end.</p>
+        <div className="stack">
+          <button className="btn primary big" onClick={() => setAdding(true)}>Set up my day</button>
+          <button className="btn big" onClick={() => go("/import")}><Icon name="camera" />Import a schedule</button>
+          <button className="btn plain" onClick={() => setDemo(true)}>Look around with a sample day</button>
+        </div>
+        <p className="fine">Free, works offline, and your schedules stay on this device.</p>
+      </main>
+      {adding && <NewSheet onClose={() => setAdding(false)} />}
+    </>
   );
 }
 
