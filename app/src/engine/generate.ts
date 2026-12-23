@@ -1,4 +1,4 @@
-import { formatDuration, formatTime } from "./time";
+import { formatDuration, formatRange, formatTime } from "./time";
 import { PALETTE, uid, type Block, type Minutes } from "./types";
 
 export interface FixedEvent {
@@ -126,7 +126,8 @@ function fillWhole(open: Span[], weights: number[], passing: number): Piece[] | 
   // best[k]: the first k classes placed in the gaps seen so far, closest to their fair length.
   let best: (Plan | null)[] = [{ cost: 0, pieces: [] }, ...Array(n).fill(null)];
   for (const gap of open) {
-    const next = [...best];
+    // Time nobody teaches in counts against a plan as much as a class that far from its fair length.
+    const next = best.map((b) => b && { ...b, cost: b.cost + (gap.end - gap.start) ** 2 });
     for (let k = 0; k < n; k++) {
       const before = best[k];
       if (!before) continue;
@@ -206,6 +207,13 @@ export function buildDay(input: BuildInput): BuildResult {
         alert: c.alert ?? true,
       });
       seen.add(p.cls);
+    }
+    if (!split) {
+      for (const g of open) {
+        if (g.end - g.start >= 10 && !pieces.some((p) => p.start < g.end && g.start < p.end)) {
+          notes.push(`${formatRange(g.start, g.end)} is empty. Let classes split to use it.`);
+        }
+      }
     }
     if (split) {
       for (const p of pieces) {

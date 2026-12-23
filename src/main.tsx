@@ -1,16 +1,7 @@
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import App from './App.tsx'
-import './index.css'
+import "./styles.css";
+import { PAGES, pathFor } from "./pages";
 
-// Optimize for reduced forced reflows
-const root = createRoot(document.getElementById("root")!);
-
-// Use requestAnimationFrame to avoid forced reflows
-requestAnimationFrame(() => {
-  root.render(
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  );
-});
+const root = document.getElementById("root")!;
+const path = pathFor(location.pathname);
+const ready = root.dataset.page === path; // already written out by scripts/prerender.mjs
+if (!ready || PAGES[path].live) void import("./mount").then((m) => m.mount(root, path, ready));

@@ -9,7 +9,7 @@ import { toast, useData } from "../store";
 import { Icon, hoursOf } from "../ui/bits";
 import { Sheet } from "../ui/dialogs";
 
-/** One link for everyone: the iPhone app opens it directly, any other device gets a page that hands it to the web app. */
+/** One link for everyone: phones that still have the iPhone app open it there, any other device gets a page that hands it to the web app. */
 export const shareLink = (s: Schedule) => `${location.origin}/import?${encodeShare(s)}`;
 
 export const asText = (s: Schedule, h24: boolean) =>
@@ -69,7 +69,7 @@ export function ShareSheet({ s, onClose }: { s: Schedule; onClose: () => void })
     <Sheet title={`Share ${s.name}`} onClose={onClose}>
       <div className="share">
         <Qr text={link} />
-        <p>Scan with a phone camera. It opens in the iPhone app or in any browser.</p>
+        <p>Scan with a phone or tablet camera. It opens in any browser.</p>
         <div className="share-list">
           {"share" in navigator && <button className="btn primary" onClick={() => navigator.share({ title: s.name, text: `${s.name} on iSchedulEDU`, url: link }).catch(() => {})}><Icon name="share" />Send</button>}
           <button className="btn" onClick={() => copyText(link, "Link")}><Icon name="link" />Copy link</button>

@@ -80,6 +80,20 @@ describe("changing today", () => {
     expect(overlaps(r.blocks)).toBe(false);
     expect(r.blocks.find((b) => b.name === "Lunch")).toMatchObject({ start: t("11:00"), end: t("11:30") });
   });
+  it("doesn't leave half an hour empty before a morning recess", () => {
+    const d = [blk("Math", "08:00", "09:00"), blk("Reading", "09:00", "10:00"), blk("Recess", "10:30", "10:45"), blk("Science", "10:45", "11:55"),
+      blk("Lunch", "11:55", "12:25"), blk("Art", "12:25", "13:35"), blk("Writing", "13:35", "14:45")];
+    const late = (split: boolean, end = "14:45") => refit(d, { start: t("10:00"), end: t(end), pinned: new Set(["Recess", "Lunch"]), skip: new Set(), add: [], split, passing: 0 });
+    expect(late(false).blocks[0]).toMatchObject({ name: "Math", start: t("10:00"), end: t("10:30") });
+    expect(late(false).notes).toEqual([]);
+    expect(late(false, "12:55").notes).toEqual([]);
+  });
+  it("says so when a gap can't be used by a whole class", () => {
+    const r = buildDay({ start: t("08:00"), end: t("12:00"), classes: cls(1), passing: 0, split: false,
+      fixed: [{ name: "Assembly", start: t("08:30"), end: t("09:00") }] });
+    expect(r.lengths).toEqual([180]);
+    expect(r.notes).toEqual(["8:00 – 8:30 AM is empty. Let classes split to use it."]);
+  });
   it("keeps proportions, so a short homeroom stays short", () => {
     const d = [blk("Homeroom", "08:00", "08:10"), blk("Math", "08:10", "09:10"), blk("Art", "09:10", "10:10")];
     const r = refit(d, { start: t("09:00"), end: t("10:10"), pinned: new Set(), skip: new Set(), add: [], split: false, passing: 0 });

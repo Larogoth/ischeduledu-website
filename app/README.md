@@ -5,7 +5,7 @@ Served at `/app/` on the website. It installs on phones, tablets, Chromebooks an
 ## Work on it
 
 ```bash
-npm install --legacy-peer-deps
+npm install
 npm run app:dev     # http://localhost:5173/app/
 npm run app:test    # scheduling, sharing and alert tests, then type checks
 npm run build       # the website plus the app, into dist/
