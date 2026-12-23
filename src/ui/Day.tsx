@@ -12,6 +12,9 @@ export type Fixed = [name: string, from: string, to: string];
 export const t = (s: string) => parseTime(s)!;
 export const fixedEvents = (list: Fixed[]): FixedEvent[] => list.map(([name, a, b]) => ({ id: name, name, start: t(a), end: t(b), color: COLORS[name] ?? "#C3C8D4" }));
 
+/** Lunch and recess on a regular day. */
+export const BREAKS: Fixed[] = [["Lunch", "11:45", "12:15"], ["Recess", "12:15", "12:30"]];
+
 /** One school day, drawn to scale: across on a computer, down on a phone. */
 export function DayStrip({ blocks, from, to }: { blocks: Block[]; from: number; to: number }) {
   const at = (m: number) => (m - from) / (to - from);
