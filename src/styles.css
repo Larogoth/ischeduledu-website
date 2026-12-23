@@ -178,7 +178,7 @@ main > .hero + .wrap { margin-top: 0; }
 
 /* home: story, free, reviews */
 .maker { display: inline-flex; align-items: center; gap: 16px; justify-self: start; color: var(--ink); text-decoration: none; }
-.maker img { width: 76px; height: 76px; border-radius: 20px; object-fit: cover; object-position: 50% 25%; }
+.maker img { width: 84px; height: 105px; border-radius: 18px; }
 .maker span { display: grid; line-height: 1.35; }
 .maker b { font-weight: 800; }
 .maker u { font-size: 18px; color: var(--link); }
@@ -216,6 +216,13 @@ main > .hero + .wrap { margin-top: 0; }
 .with-photo { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px 40px; align-items: center; }
 .me { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; }
 @media (max-width: 620px) { .with-photo { grid-template-columns: minmax(0, 1fr); } .me { max-width: 220px; } }
+.taught { display: grid; gap: 4px; }
+.taught li { display: flex; flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: 0 16px; padding: 12px 16px 8px; border-radius: 12px; color: var(--navy); line-height: 1.35; }
+.taught b { font-weight: 800; }
+.also { margin-top: 1em; display: flex; gap: 18px; align-items: center; padding: 18px 20px; border-radius: 22px; background: var(--card); color: var(--ink); text-decoration: none; }
+.also img { width: 72px; height: 72px; flex: none; border-radius: 16px; }
+.also b { display: block; font-weight: 800; }
+.also u { color: var(--link); white-space: nowrap; }
 .article h1, .parts h1, .guides h1, .lost h1, .shared h1 { font-size: clamp(38px, 5.6vw, 64px); line-height: 1.02; letter-spacing: -.03em; font-weight: 850; }
 .article h2 { font-size: clamp(24px, 3vw, 31px); margin: 1.7em 0 .5em; }
 .article > :is(p, ul, ol, dl) { margin-top: 1em; }

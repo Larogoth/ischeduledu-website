@@ -6,3 +6,6 @@ export const SOCIAL: [string, string][] = [
   ["Facebook", "https://www.facebook.com/share/15dGQKa8ha/?mibextid=wwXIfr"],
   ["Instagram", "https://www.instagram.com/ischeduledu/"],
 ];
+
+/** Bret's other app for teachers. */
+export const PADLINK_URL = "https://getpadlink.com/";

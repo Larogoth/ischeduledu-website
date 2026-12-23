@@ -1,12 +1,12 @@
 import { renderToString } from "react-dom/server";
 import { SITE } from "./links";
-import { NAME } from "./me";
+import { NAME, PHOTO } from "./me";
 import { PAGES, UPDATED } from "./pages";
 import { POSTS } from "./posts/list";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const org = { "@type": "Organization", name: "iSchedulEDU", url: `${SITE}/`, logo: `${SITE}/app/icons/icon-512-v1.png`,
-  founder: { "@type": "Person", name: NAME, url: `${SITE}/about/` }, sameAs: ["https://x.com/ischeduledu", "https://www.instagram.com/ischeduledu/"] };
+  founder: { "@type": "Person", name: NAME, jobTitle: "Teacher", url: `${SITE}/about/`, image: SITE + PHOTO }, sameAs: ["https://x.com/ischeduledu", "https://www.instagram.com/ischeduledu/"] };
 
 /** Facts for search engines. Everything here is also on the page. */
 function data(path: string) {
