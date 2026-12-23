@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { COFFEE_URL } from "../../app/src/coffee";
 import { CoffeeButton, OpenApp, Questions, Shot } from "../ui/bits";
 import { HeroClock } from "../ui/HeroClock";
 import { Layout } from "../ui/Layout";
 import { TryIt } from "../ui/TryIt";
+import type { SampleDay } from "../ui/sampleDay";
 import { ANSWERS } from "./Faq";
 import { NAME, PHOTO_SMALL } from "../me";
 
@@ -18,6 +19,7 @@ const Hour = ({ at, color, title, children, shot, tall }: { at: string; color: s
 );
 
 export default function Home() {
+  const [day, setDay] = useState<SampleDay>();
   return (
     <Layout path="/">
       <section className="hero">
@@ -28,10 +30,10 @@ export default function Home() {
             <div className="buttons"><OpenApp /><a className="btn clear" href="#try">Try it on this page</a></div>
             <p className="small">A free bell schedule maker for teachers. No account. Works on any phone, tablet, Chromebook or computer.</p>
           </div>
-          <HeroClock />
+          <HeroClock day={day} />
         </div>
       </section>
-      <div className="wrap"><TryIt /></div>
+      <div className="wrap"><TryIt onDay={setDay} /></div>
 
       <section className="wrap" aria-labelledby="day-title">
         <h2 className="big" id="day-title">One school day, start to finish</h2>

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { AppleClock } from "../../app/src/ui/clock";
-import { sampleAt } from "./sampleDay";
+import { sampleAt, type SampleDay } from "./sampleDay";
 
 const SAMPLE = new Date(2026, 0, 5, 10, 8, 20); // what the page shows until its script runs
 
-/** The classroom clock, on the visitor's own time, following a sample school day. */
-export function HeroClock() {
+/** The classroom clock, on the visitor's own time, following the sample school day picked further down the page. */
+export function HeroClock({ day }: { day?: SampleDay }) {
   const [now, setNow] = useState(SAMPLE);
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -13,7 +13,7 @@ export function HeroClock() {
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
-  const { title, note, color, until } = sampleAt(now);
+  const { title, note, color, until } = sampleAt(now, day);
   return (
     <figure className="hero-clock">
       <AppleClock now={now} until={until} color={color ?? "#fff"} />

@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { buildDay } from "../../app/src/engine/generate";
 import { inputTime, parseTime } from "../../app/src/engine/time";
-import { CLASSES, DayStrip, evenness, fixedEvents, t, type Fixed } from "./Day";
+import { BREAKS, CLASSES, DayStrip, evenness, fixedEvents, t, type Fixed } from "./Day";
+import type { SampleDay } from "./sampleDay";
 
-const BREAKS: Fixed[] = [["Lunch", "11:45", "12:15"], ["Recess", "12:15", "12:30"]];
 const DAYS: { name: string; start: string; end: string; fixed: Fixed[] }[] = [
   { name: "Regular day", start: "08:00", end: "15:00", fixed: BREAKS },
   { name: "Two-hour delay", start: "10:00", end: "15:00", fixed: BREAKS },
@@ -12,14 +12,18 @@ const DAYS: { name: string; start: string; end: string; fixed: Fixed[] }[] = [
   { name: "Early release", start: "08:00", end: "12:30", fixed: [["Lunch", "11:15", "11:45"]] },
 ];
 
-/** The app's real scheduler, on the website. */
-export function TryIt({ first = "Regular day" }: { first?: string }) {
+/** The app's real scheduler, on the website. `onDay` hears about every day that works out. */
+export function TryIt({ first = "Regular day", onDay }: { first?: string; onDay?: (day: SampleDay) => void }) {
   const [day, setDay] = useState(DAYS.find((d) => d.name === first) ?? DAYS[0]);
   const [start, setStart] = useState(t(day.start));
   const [end, setEnd] = useState(t(day.end));
   const [count, setCount] = useState(5);
-  const r = buildDay({ start, end, classes: CLASSES.slice(0, count), fixed: fixedEvents(day.fixed), passing: 0, split: false });
-  const blocks = r.blocks.filter((b) => b.end > start && b.start < end);
+  const r = useMemo(() => {
+    const made = buildDay({ start, end, classes: CLASSES.slice(0, count), fixed: fixedEvents(day.fixed), passing: 0, split: false });
+    return { ...made, blocks: made.blocks.filter((b) => b.end > start && b.start < end) };
+  }, [day, start, end, count]);
+  const { blocks } = r;
+  useEffect(() => { if (!r.errors.length && r.blocks.length) onDay?.({ name: day.name, blocks: r.blocks }); }, [r, day, onDay]);
   const time = (label: string, value: number, set: (m: number) => void) => (
     <label>{label}<input type="time" value={inputTime(value)} onChange={(e) => { const m = parseTime(e.target.value); if (m !== null) set(m); }} /></label>
   );
