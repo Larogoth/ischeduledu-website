@@ -12,21 +12,25 @@ export interface Page {
   hidden?: boolean;
 }
 
+/** When the pages last changed, for search engines. Move it forward when the text changes. */
+export const UPDATED = "2026-12-23";
+
 /** Every page. scripts/prerender.mjs writes each one to its own HTML file. */
 export const PAGES: Record<string, Page> = {
-  "/": { live: true, title: "iSchedulEDU: remake the school schedule in two minutes", description: "Late start, fire drill or assembly? iSchedulEDU splits the time you have left into fair classes, then rings when each one ends. Free on any phone, tablet or computer.", load: () => import("./pages/Home") },
-  "/features/": { title: "How iSchedulEDU works", description: "Make equal class schedules, change one day, ring bells, show students the time left, plan A/B days and share with a sub.", load: () => import("./pages/Features") },
-  "/faq/": { title: "Questions about iSchedulEDU", description: "What it costs, what it runs on, how bells work, and how to move your schedules from the iPhone app.", load: () => import("./pages/Faq") },
+  "/": { live: true, title: "iSchedulEDU: free bell schedule maker for teachers", description: "Make your bell schedule once. On a two-hour delay, assembly or early release, iSchedulEDU splits the time left into fair classes and rings at the end of each.", load: () => import("./pages/Home") },
+  "/features/": { title: "How it works: schedules, bells and A/B days | iSchedulEDU", description: "Make equal class schedules, change one day, ring bells, show students the time left, plan A/B days and share with a sub. Free in any browser.", load: () => import("./pages/Features") },
+  "/faq/": { title: "Questions about the free schedule app | iSchedulEDU", description: "What iSchedulEDU costs, which devices it runs on, how class bells work on a locked phone, and how to move your schedules from the iPhone app.", load: () => import("./pages/Faq") },
   "/about/": { title: `About ${NAME}, the teacher who makes iSchedulEDU`, description: "How one teacher's last-minute schedule changes became an iPhone app, and then a free web app for every device.", load: () => import("./pages/About") },
   "/privacy-policy/": { title: "Privacy policy | iSchedulEDU", description: "Your schedules stay on your device. No account, no advertising, nothing for sale.", load: () => import("./pages/Privacy") },
-  "/blog/": { title: "Guides for teachers | iSchedulEDU", description: "Short guides to delays, fire drills, assemblies, A/B days and sub plans.", load: () => import("./pages/Guides") },
-  "/custom-schedule-guide/": { title: "How to make a class schedule | iSchedulEDU", description: "Step by step: equal classes worked out for you, or your school's own bell times.", load: () => import("./pages/CustomGuide") },
-  "/emergency-schedule-guide/": { title: "Set up a late start, early release or assembly | iSchedulEDU", description: "Step by step: change a single school day, or keep a delay schedule ready for when you need it.", load: () => import("./pages/EmergencyGuide") },
-  "/rotating-schedule-guide/": { title: "How to set up A/B days | iSchedulEDU", description: "Step by step: rotating schedules up to eight letters, with holidays and snow days handled.", load: () => import("./pages/RotatingGuide") },
-  "/emergency-scheduling/": { title: "Emergency school schedules for delays, drills and assemblies | iSchedulEDU", description: "See what a two-hour delay, a fire drill, an assembly and an early release do to a real school day, and how to fix each one.", load: () => import("./pages/Emergency") },
-  "/equal-time-planning/": { title: "Equal time for every class | iSchedulEDU", description: "How to divide a school day evenly around lunch, with worked examples.", load: () => import("./pages/EqualTime") },
-  "/shareable-plans/": { title: "Share a class schedule with a sub or team | iSchedulEDU", description: "Send one link or a code to scan. It opens in any browser, with nothing to install.", load: () => import("./pages/Sharing") },
-  ...Object.fromEntries(POSTS.map((p) => [`/blog/${p.slug}/`, { title: `${p.title} | iSchedulEDU`, description: p.about, load: p.load }])),
+  "/blog/": { title: "Schedule guides for teachers | iSchedulEDU", description: "Short, practical guides to two-hour delays, fire drills, assemblies, early release, A/B days and sub plans, with real class times worked out.", load: () => import("./pages/Guides") },
+  "/custom-schedule-guide/": { title: "How to make a class schedule with equal periods | iSchedulEDU", description: "Make a class schedule step by step. Have equal periods worked out around lunch and recess, or type in your school's own bell times.", load: () => import("./pages/CustomGuide") },
+  "/emergency-schedule-guide/": { title: "How to set up a late start or early release | iSchedulEDU", description: "Step by step: change one school day for a late start, early release or assembly, or keep a two-hour-delay schedule saved for the next snow day.", load: () => import("./pages/EmergencyGuide") },
+  "/rotating-schedule-guide/": { title: "How to set up an A/B day schedule and calendar | iSchedulEDU", description: "Set up an A/B day calendar, or a rotation of up to eight letters. Holidays and snow days are handled, so you always know which day it is.", load: () => import("./pages/RotatingGuide") },
+  "/emergency-scheduling/": { live: true, title: "Two-hour delay and early release schedule maker | iSchedulEDU", description: "Pick a two-hour delay, early release, assembly or fire drill, set your school's hours, and get new class times right away. Free, with no account.", load: () => import("./pages/Emergency") },
+  "/equal-time-planning/": { title: "How to divide a school day into equal classes | iSchedulEDU", description: "How to split a school day evenly when lunch lands in the middle of a class, with the arithmetic shown and worked examples you can copy.", load: () => import("./pages/EqualTime") },
+  "/classroom-display/": { title: "Classroom timer that follows your bell schedule | iSchedulEDU", description: "A big countdown clock for the projector. It follows your bell schedule from the first class to the last, so students can see the time left in each one.", load: () => import("./pages/Display") },
+  "/shareable-plans/": { title: "Share a class schedule with a sub or team | iSchedulEDU", description: "Send your class schedule to a substitute or your team as a link, a code to scan, a PDF or plain text. It opens in any browser, with nothing to install.", load: () => import("./pages/Sharing") },
+  ...Object.fromEntries(POSTS.map((p) => [`/blog/${p.slug}/`, { title: `${p.title} | iSchedulEDU`, description: p.description, load: p.load }])),
   "/import/": { live: true, hidden: true, title: "A shared schedule | iSchedulEDU", description: "Someone shared a school schedule with you.", load: () => import("./pages/Shared") },
   "/404/": { hidden: true, title: "Page not found | iSchedulEDU", description: "This page doesn't exist.", load: () => import("./pages/NotFound") },
 };

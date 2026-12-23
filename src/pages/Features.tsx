@@ -13,7 +13,7 @@ export default function Features() {
   return (
     <Layout path="/features/">
       <div className="wrap parts">
-        <header><h1>How it works</h1><p className="lead">You make a schedule once. After that, most days need nothing from you, and the odd ones take a minute or two.</p><OpenApp /></header>
+        <header><h1>How iSchedulEDU works</h1><p className="lead">You make a schedule once. After that, most days need nothing from you, and the odd ones take a minute or two.</p><OpenApp /></header>
         <Part id="make" title="Make the schedule" lead="Say when school starts and ends, how many classes you have and when lunch is. The times are worked out for you." shot={<Shot eager name="build-desktop" alt="Making equal classes: hours, lunch and class names on the left, the finished day on the right" />}>
           <li><b>Set times.</b> Lunch, recess, homeroom and dismissal keep their place.</li>
           <li><b>Time between classes.</b> Add up to ten minutes for students to move.</li>
@@ -29,7 +29,7 @@ export default function Features() {
         <Part id="run" title="Run the day" lead="Today shows the class you're in, the time left and what's next." shot={<Shot name="board-desktop" alt="The classroom display with 22 minutes left in Reading" />}>
           <li><b>Bells.</b> A ding, a school bell or chimes, once or until you stop it.</li>
           <li><b>A warning</b> up to ten minutes before a class ends.</li>
-          <li><b>Classroom display.</b> A big clock and countdown for the projector. The screen stays awake.</li>
+          <li><b>Classroom display.</b> A big <a href="/classroom-display/">countdown clock for the projector</a>. The screen stays awake.</li>
           <li><b>Calendar alerts.</b> Put the bells in your phone's calendar for when the app is closed.</li>
         </Part>
         <Part id="plan" title="Plan the year" lead="Give each weekday a schedule, or set up rotating days." shot={<Shot name="calendar-desktop" alt="A month of A and B days with holidays marked" />}>

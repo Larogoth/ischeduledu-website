@@ -1,19 +1,23 @@
 import { Example, type Fixed } from "../ui/Day";
 import { Article } from "../ui/Layout";
+import { TryIt } from "../ui/TryIt";
 
 const LUNCH: Fixed[] = [["Lunch", "11:45", "12:15"], ["Recess", "12:15", "12:30"]];
 const DAY = { from: "08:00", to: "15:00" };
 
 export default function Emergency() {
   return (
-    <Article path="/emergency-scheduling/" title="Emergency schedules for when the day changes" lead="Tell iSchedulEDU what's left of the day. It gives every class a fair share, keeps lunch where it is, and has the new schedule ready in a minute or two."
+    <Article path="/emergency-scheduling/" title="Make a two-hour delay or early release schedule" lead="Pick what happened and set your school's hours. Every class gets a fair share of the time that's left, and lunch keeps its place."
       next={[["Step by step: late start, early release or assembly", "/emergency-schedule-guide/"], ["Fire drill recovery", "/blog/fire-drill-schedule-disruption/"], ["When an assembly eats the morning", "/blog/assembly-interruption-classroom-management/"]]}>
-      <p>Here's one regular day, and what happens to it. Every picture on this page comes from the app's own scheduler.</p>
+      <TryIt first="Two-hour delay" />
+      <p>Press <b>Keep this schedule</b> to open it in the free app, where you can change the class names, move lunch, print it or send it to your team.</p>
+      <h2>A regular day</h2>
+      <p>Here's the day the examples below start from. All of them come from the app's own scheduler.</p>
       <Example title="Regular day" start="08:00" end="15:00" fixed={LUNCH} {...DAY} />
-      <h2>Weather delay</h2>
+      <h2>Two-hour delay</h2>
       <p>School starts two hours late and lunch doesn't move. The classes shrink by about the same amount, so nobody's lesson disappears.</p>
       <Example title="Two-hour delay" start="10:00" end="15:00" fixed={LUNCH} {...DAY} />
-      <h2>Assembly</h2>
+      <h2>Morning assembly</h2>
       <p>The assembly takes 45 minutes from the morning. Instead of one class losing all of it, the whole day gives a little.</p>
       <Example title="Assembly at 9:00" start="08:00" end="15:00" fixed={[["Assembly", "09:00", "09:45"], ...LUNCH]} {...DAY} />
       <h2>Fire drill</h2>

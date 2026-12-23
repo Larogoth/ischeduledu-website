@@ -1,24 +1,30 @@
 import { renderToString } from "react-dom/server";
 import { SITE } from "./links";
-import { PAGES } from "./pages";
-import { ANSWERS } from "./pages/Faq";
+import { NAME } from "./me";
+import { PAGES, UPDATED } from "./pages";
+import { POSTS } from "./posts/list";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const org = { "@type": "Organization", name: "iSchedulEDU", url: `${SITE}/`, logo: `${SITE}/app/icons/icon-512-v1.png`,
-  sameAs: ["https://x.com/ischeduledu", "https://www.instagram.com/ischeduledu/"] };
+  founder: { "@type": "Person", name: NAME, url: `${SITE}/about/` }, sameAs: ["https://x.com/ischeduledu", "https://www.instagram.com/ischeduledu/"] };
 
 /** Facts for search engines. Everything here is also on the page. */
 function data(path: string) {
   if (path === "/") return [
-    { "@type": "WebSite", name: "iSchedulEDU", url: `${SITE}/`, publisher: org },
+    { "@type": "WebSite", name: "iSchedulEDU", alternateName: ["iSchedule EDU", "ischeduledu.app"], url: `${SITE}/`, publisher: org },
     { "@type": "WebApplication", name: "iSchedulEDU", url: `${SITE}/app/`, description: PAGES["/"].description, applicationCategory: "EducationalApplication",
       operatingSystem: "Any", browserRequirements: "Requires JavaScript", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: org },
   ];
-  if (path === "/faq/") return [{ "@type": "FAQPage", mainEntity: ANSWERS.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) }];
-  if (path.startsWith("/blog/") && path !== "/blog/") return [{ "@type": "Article", headline: PAGES[path].title.split(" | ")[0], description: PAGES[path].description, mainEntityOfPage: SITE + path, author: org, publisher: org }];
-  return [];
+  if (PAGES[path].hidden) return [];
+  const name = PAGES[path].title.split(" | ")[0];
+  const post = POSTS.find((p) => path === `/blog/${p.slug}/`);
+  const trail = [["iSchedulEDU", "/"], ...(post ? [["Guides", "/blog/"]] : []), [name, path]];
+  const crumbs = { "@type": "BreadcrumbList", itemListElement: trail.map(([n, to], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + to })) };
+  if (!post) return [crumbs];
+  return [crumbs, { "@type": "Article", headline: name, description: post.description, image: `${SITE}/share-v1.png`, datePublished: post.first, dateModified: UPDATED, mainEntityOfPage: SITE + path, author: org, publisher: org }];
 }
 
+export const updated = UPDATED;
 export const paths = Object.keys(PAGES);
 export const inSitemap = paths.filter((p) => !PAGES[p].hidden);
 

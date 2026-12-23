@@ -27,8 +27,8 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
             <CoffeeButton />
           </div>
           <nav aria-label="Site"><h2>Site</h2><a href="/app/">Open the app</a>{links}<a href="/privacy-policy/">Privacy</a></nav>
-          <nav aria-label="When the day changes"><h2>When the day changes</h2>
-            <a href="/emergency-scheduling/">Delays, drills and assemblies</a><a href="/equal-time-planning/">Equal time for every class</a><a href="/shareable-plans/">Sharing with a sub</a>
+          <nav aria-label="What it does"><h2>What it does</h2>
+            <a href="/emergency-scheduling/">Two-hour delay schedules</a><a href="/classroom-display/">Classroom timer</a><a href="/equal-time-planning/">Equal time for every class</a><a href="/shareable-plans/">Sharing with a sub</a>
           </nav>
           <nav aria-label="Contact"><h2>Say hello</h2><a href={`mailto:${EMAIL}`}>Email me</a>{SOCIAL.map(([t, to]) => <a key={t} href={to} target="_blank" rel="noopener">{t}</a>)}</nav>
         </div>

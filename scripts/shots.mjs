@@ -58,20 +58,23 @@ async function shot(name, hash, { size = [1280, 800], at = "10:07:20", rotation 
   const png = await (part ? page.locator(part) : page).screenshot();
   // Shrink and compress on a blank page, because the app's own security rules block it there.
   const blank = await browser.newPage();
-  const { url, w, h } = await blank.evaluate(async ([b64, w]) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${b64}`;
-    await img.decode();
-    const canvas = Object.assign(document.createElement("canvas"), { width: w, height: Math.round((img.height * w) / img.width) });
-    const c = canvas.getContext("2d");
-    c.imageSmoothingQuality = "high";
-    c.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return { url: canvas.toDataURL("image/webp", 0.88), w: canvas.width, h: canvas.height };
-  }, [png.toString("base64"), width]);
+  // Computer pictures also come at half size, for phones.
+  for (const [w, end] of width === 1600 ? [[1600, ""], [800, "-small"]] : [[width, ""]]) {
+    const { url, h } = await blank.evaluate(async ([b64, w]) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: w, height: Math.round((img.height * w) / img.width) });
+      const c = canvas.getContext("2d");
+      c.imageSmoothingQuality = "high";
+      c.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return { url: canvas.toDataURL("image/webp", 0.88), h: canvas.height };
+    }, [png.toString("base64"), w]);
+    const file = Buffer.from(url.split(",")[1], "base64");
+    writeFileSync(join(out, `${name}${end}-${V}.webp`), file);
+    console.log(`${name}${end}: [${w}, ${h}] ${Math.round(file.length / 1024)} KB`);
+  }
   await blank.close();
-  const file = Buffer.from(url.split(",")[1], "base64");
-  writeFileSync(join(out, `${name}-${V}.webp`), file);
-  console.log(`${name}: [${w}, ${h}] ${Math.round(file.length / 1024)} KB`);
   await context.close();
 }
 

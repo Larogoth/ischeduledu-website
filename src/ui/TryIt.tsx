@@ -12,9 +12,9 @@ const DAYS: { name: string; start: string; end: string; fixed: Fixed[] }[] = [
   { name: "Early release", start: "08:00", end: "12:30", fixed: [["Lunch", "11:15", "11:45"]] },
 ];
 
-/** The app's real scheduler, on the home page. */
-export function TryIt() {
-  const [day, setDay] = useState(DAYS[0]);
+/** The app's real scheduler, on the website. */
+export function TryIt({ first = "Regular day" }: { first?: string }) {
+  const [day, setDay] = useState(DAYS.find((d) => d.name === first) ?? DAYS[0]);
   const [start, setStart] = useState(t(day.start));
   const [end, setEnd] = useState(t(day.end));
   const [count, setCount] = useState(5);

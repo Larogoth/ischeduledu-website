@@ -26,7 +26,7 @@ export default function Home() {
             <h1>When the day changes, fix the schedule in two minutes.</h1>
             <p>A late start, a fire drill, an assembly nobody mentioned. iSchedulEDU divides the time you have left so every class gets a fair part, then rings when each one ends.</p>
             <div className="buttons"><OpenApp /><a className="btn clear" href="#try">Try it on this page</a></div>
-            <p className="small">Free, with no account. Works on any phone, tablet, Chromebook or computer.</p>
+            <p className="small">A free bell schedule maker for teachers. No account. Works on any phone, tablet, Chromebook or computer.</p>
           </div>
           <HeroClock />
         </div>

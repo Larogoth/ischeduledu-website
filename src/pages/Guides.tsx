@@ -5,6 +5,7 @@ const HOW: [string, string, string][] = [
   ["Make a schedule", "/custom-schedule-guide/", "Equal classes worked out for you, or your own times."],
   ["Set up a late start, early release or assembly", "/emergency-schedule-guide/", "Change one day, or have a schedule waiting."],
   ["Set up A/B days", "/rotating-schedule-guide/", "Rotations up to eight letters, with holidays."],
+  ["Show a countdown on the projector", "/classroom-display/", "A classroom timer that follows your bells."],
   ["Share with a sub, a team or the office", "/shareable-plans/", "Links, codes, paper and PDF."],
 ];
 
