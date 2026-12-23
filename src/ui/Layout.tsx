@@ -38,13 +38,13 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
 }
 
 /** The frame for every page that is mostly reading. */
-export function Article({ path, title, lead, children, next }: {
-  path: string; title: string; lead: ReactNode; children: ReactNode; next?: [string, string][];
+export function Article({ path, title, lead, children, next, photo }: {
+  path: string; title: string; lead: ReactNode; children: ReactNode; next?: [string, string][]; photo?: ReactNode;
 }) {
   return (
     <Layout path={path}>
       <article className="article">
-        <header><h1>{title}</h1><p className="lead">{lead}</p></header>
+        <header className={photo ? "with-photo" : undefined}>{photo}<div><h1>{title}</h1><p className="lead">{lead}</p></div></header>
         {children}
         <div className="after">
           <div><h2>Ready when the day isn't</h2><p>Free on any phone, tablet or computer. No account.</p></div>

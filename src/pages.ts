@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { POSTS } from "./posts/list";
+import { NAME } from "./me";
 
 export interface Page {
   title: string;
@@ -16,7 +17,7 @@ export const PAGES: Record<string, Page> = {
   "/": { live: true, title: "iSchedulEDU: remake the school schedule in two minutes", description: "Late start, fire drill or assembly? iSchedulEDU splits the time you have left into fair classes, then rings when each one ends. Free on any phone, tablet or computer.", load: () => import("./pages/Home") },
   "/features/": { title: "How iSchedulEDU works", description: "Make equal class schedules, change one day, ring bells, show students the time left, plan A/B days and share with a sub.", load: () => import("./pages/Features") },
   "/faq/": { title: "Questions about iSchedulEDU", description: "What it costs, what it runs on, how bells work, and how to move your schedules from the iPhone app.", load: () => import("./pages/Faq") },
-  "/about/": { title: "About iSchedulEDU, made by a teacher", description: "How one teacher's last-minute schedule changes became an iPhone app, and then a free web app for every device.", load: () => import("./pages/About") },
+  "/about/": { title: `About ${NAME}, the teacher who makes iSchedulEDU`, description: "How one teacher's last-minute schedule changes became an iPhone app, and then a free web app for every device.", load: () => import("./pages/About") },
   "/privacy-policy/": { title: "Privacy policy | iSchedulEDU", description: "Your schedules stay on your device. No account, no advertising, nothing for sale.", load: () => import("./pages/Privacy") },
   "/blog/": { title: "Guides for teachers | iSchedulEDU", description: "Short guides to delays, fire drills, assemblies, A/B days and sub plans.", load: () => import("./pages/Guides") },
   "/custom-schedule-guide/": { title: "How to make a class schedule | iSchedulEDU", description: "Step by step: equal classes worked out for you, or your school's own bell times.", load: () => import("./pages/CustomGuide") },

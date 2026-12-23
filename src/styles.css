@@ -175,6 +175,11 @@ main > .hero + .wrap { margin-top: 0; }
 }
 
 /* home: story, free, reviews */
+.maker { display: inline-flex; align-items: center; gap: 16px; justify-self: start; color: var(--ink); text-decoration: none; }
+.maker img { width: 76px; height: 76px; border-radius: 20px; object-fit: cover; object-position: 50% 25%; }
+.maker span { display: grid; line-height: 1.35; }
+.maker b { font-weight: 800; }
+.maker u { font-size: 18px; color: var(--link); }
 .story, .ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 24px clamp(24px, 5vw, 80px); }
 .story > div { display: grid; gap: 1.1em; font-size: clamp(19px, 1.9vw, 22px); line-height: 1.5; }
 .free { background: var(--bus); color: var(--navy); border-radius: 26px; padding: clamp(26px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 20px clamp(24px, 5vw, 72px); }
@@ -204,7 +209,11 @@ main > .hero + .wrap { margin-top: 0; }
 
 /* reading pages */
 .article { width: min(780px, 100% - 40px); margin: clamp(28px, 5vw, 64px) auto 0; }
-.article > header { display: grid; gap: 16px; margin-bottom: 40px; }
+.article > header { margin-bottom: 40px; }
+.article > header > div { display: grid; gap: 16px; }
+.with-photo { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px 40px; align-items: center; }
+.me { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; }
+@media (max-width: 620px) { .with-photo { grid-template-columns: minmax(0, 1fr); } .me { max-width: 220px; } }
 .article h1, .parts h1, .guides h1, .lost h1, .shared h1 { font-size: clamp(38px, 5.6vw, 64px); line-height: 1.02; letter-spacing: -.03em; font-weight: 850; }
 .article h2 { font-size: clamp(24px, 3vw, 31px); margin: 1.7em 0 .5em; }
 .article > :is(p, ul, ol, dl) { margin-top: 1em; }

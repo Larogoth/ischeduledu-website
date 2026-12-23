@@ -1,11 +1,13 @@
 import { COFFEE_URL } from "../../app/src/coffee";
 import { EMAIL } from "../links";
+import { NAME, PHOTO } from "../me";
 import { CoffeeButton } from "../ui/bits";
 import { Article } from "../ui/Layout";
 
 export default function About() {
   return (
-    <Article path="/about/" title="A teacher made this" lead="iSchedulEDU started with one grade level's schedule and a lot of last-minute changes." next={[["How it works", "/features/"], ["Questions", "/faq/"]]}>
+    <Article path="/about/" title={`Hi, I'm ${NAME}`} lead="I'm an elementary math teacher, and I make iSchedulEDU. It started with one grade level's schedule and a lot of last-minute changes." photo={PHOTO && <img className="me" src={PHOTO} width={960} height={1200} alt={NAME} />} next={[["How it works", "/features/"], ["Questions", "/faq/"]]}>
+      <h2>How it started</h2>
       <p>As an elementary math teacher, I became the go-to person in my grade level whenever our schedule would deviate from our regular routine. I'd have to work around schedule changes for things like MAP testing, 4-H events, grade-level parties, RTI days, and assemblies.</p>
       <p>I had been wanting to create an app of my own for a while but never could come up with the right idea. One day I got the idea to see if I could automate the process of generating schedules with evenly distributed times and began the journey to what is now iSchedulEDU.</p>
       <h2>From iPhone app to every device</h2>

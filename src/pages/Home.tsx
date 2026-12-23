@@ -5,6 +5,7 @@ import { HeroClock } from "../ui/HeroClock";
 import { Layout } from "../ui/Layout";
 import { TryIt } from "../ui/TryIt";
 import { ANSWERS } from "./Faq";
+import { NAME, PHOTO } from "../me";
 
 const Hour = ({ at, color, title, children, shot, tall }: { at: string; color: string; title: string; children: ReactNode; shot: ReactNode; tall?: boolean }) => (
   <li className={`hour${tall ? " tall" : ""}`}>
@@ -58,7 +59,11 @@ export default function Home() {
         <div>
           <p>As an elementary math teacher, I became the go-to person in my grade level whenever our schedule would deviate from our regular routine. I'd have to work around schedule changes for things like MAP testing, 4-H events, grade-level parties, RTI days, and assemblies.</p>
           <p>One day I got the idea to see if I could automate the process of generating schedules with evenly distributed times and began the journey to what is now iSchedulEDU.</p>
-          <p>It began as an iPhone and iPad app, which left out anyone with a Chromebook, a PC or an Android phone. Now it's a web app, so it runs on whatever you have. <a href="/about/">Read the whole story</a></p>
+          <p>It began as an iPhone and iPad app, which left out anyone with a Chromebook, a PC or an Android phone. Now it's a web app, so it runs on whatever you have.</p>
+          <a className="maker" href="/about/">
+            {PHOTO && <img src={PHOTO} width={96} height={120} alt="" loading="lazy" />}
+            <span><b>{NAME}</b><u>More about me and iSchedulEDU</u></span>
+          </a>
         </div>
       </section>
 
