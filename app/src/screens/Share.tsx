@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import qrcode from "qrcode-generator";
 import { encodeShare, toIscheduleFile } from "../engine/share";
-import { pdfCanWrite, toPdf } from "../engine/pdf";
+import { PAGE, drawPages, pdfCanWrite, picturesToPdf, toPdf } from "../engine/pdf";
 import { byStart } from "../engine/resolve";
 import { formatDuration, formatRange } from "../engine/time";
 import type { Schedule } from "../engine/types";
@@ -32,6 +32,31 @@ export async function shareFile(name: string, type: string, content: BlobPart) {
   }
   save(name, type, content);
 }
+
+/** The same page drawn by the browser, which has a font for every language and emoji. */
+function drawnPdf(s: Schedule, h24: boolean): Uint8Array {
+  const scale = 3;
+  const pages: HTMLCanvasElement[] = [];
+  drawPages(s, h24, () => {
+    const canvas = document.createElement("canvas");
+    pages.push(canvas);
+    canvas.width = PAGE.w * scale;
+    canvas.height = PAGE.h * scale;
+    const c = canvas.getContext("2d")!;
+    c.scale(scale, scale);
+    c.fillStyle = "#fff";
+    c.fillRect(0, 0, PAGE.w, PAGE.h);
+    return {
+      color: (hex) => { c.fillStyle = hex; },
+      rect: (x, y, w, h) => c.fillRect(x, y, w, h),
+      text: (x, y, size, str, bold, max) => { c.font = `${bold ? "bold " : ""}${size}px Helvetica, Arial, sans-serif`; c.fillText(str, x, y, max); },
+    };
+  });
+  return picturesToPdf(pages.map((c) => atob(c.toDataURL("image/jpeg", 0.92).split(",")[1])), PAGE.w * scale, PAGE.h * scale);
+}
+
+export const sharePdf = (s: Schedule, h24: boolean) =>
+  shareFile(`${fileName(s.name)}.pdf`, "application/pdf", pdfCanWrite(s) ? toPdf(s, h24) : drawnPdf(s, h24));
 
 export async function copyText(text: string, what: string) {
   try {
@@ -64,7 +89,6 @@ export function ShareSheet({ s, onClose }: { s: Schedule; onClose: () => void })
   const h24 = useData().settings.clock24;
   const [link] = useState(() => shareLink(s));
   const text = asText(s, h24);
-  const pdf = () => pdfCanWrite(s) ? void shareFile(`${fileName(s.name)}.pdf`, "application/pdf", toPdf(s, h24)) : window.print();
   return (
     <Sheet title={`Share ${s.name}`} onClose={onClose}>
       <div className="share">
@@ -74,7 +98,7 @@ export function ShareSheet({ s, onClose }: { s: Schedule; onClose: () => void })
           {"share" in navigator && <button className="btn primary" onClick={() => navigator.share({ title: s.name, text: `${s.name} on iSchedulEDU`, url: link }).catch(() => {})}><Icon name="share" />Send</button>}
           <button className="btn" onClick={() => copyText(link, "Link")}><Icon name="link" />Copy link</button>
           <button className="btn" onClick={() => copyText(text, "Schedule")}><Icon name="copy" />Copy as text</button>
-          <button className="btn" onClick={pdf}><Icon name="down2" />PDF</button>
+          <button className="btn" onClick={() => sharePdf(s, h24)}><Icon name="down2" />PDF</button>
           <button className="btn" onClick={() => shareFile(`${fileName(s.name)}.ischedule`, "application/json", toIscheduleFile(s))}><Icon name="down2" />Schedule file</button>
         </div>
       </div>

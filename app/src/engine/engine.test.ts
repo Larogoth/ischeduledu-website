@@ -5,7 +5,7 @@ import { cleanData, emptyData, sampleData } from "./defaults";
 import { buildDay, refit, usualGap } from "./generate";
 import { toCalendar } from "./ics";
 import { columns, elasticScale } from "./layout";
-import { toPdf } from "./pdf";
+import { picturesToPdf, toPdf } from "./pdf";
 import { momentAt, planFor, rotationLetters } from "./resolve";
 import { decodeShare, encodeShare, toIscheduleFile } from "./share";
 import { addDays, instant, parseTime } from "./time";
@@ -244,5 +244,13 @@ describe("safety", () => {
   it("writes a PDF", () => {
     const s = new TextDecoder("latin1").decode(toPdf(sampleData("2026-09-14").schedules[0], false));
     expect(s.startsWith("%PDF-1.4")).toBe(true);
+  });
+  it("points every PDF index entry at its part", () => {
+    for (const made of [toPdf(sampleData("2026-09-14").schedules[0], false), picturesToPdf(["one", "three"], 30, 40)]) {
+      const s = String.fromCharCode(...made);
+      const table = s.slice(Number(/startxref\n(\d+)/.exec(s)![1])).match(/^\d{10} 00000 n /gm)!;
+      table.forEach((line, i) => expect(s.slice(parseInt(line, 10)).startsWith(`${i + 1} 0 obj\n`)).toBe(true));
+      for (const [, id] of s.matchAll(/(\d+) 0 R/g)) expect(Number(id)).toBeLessThanOrEqual(table.length);
+    }
   });
 });

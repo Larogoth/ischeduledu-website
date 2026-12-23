@@ -6,7 +6,8 @@ import { go } from "../router";
 import { deleteSchedule, saveSchedule, toast, update, updateWithUndo, useData } from "../store";
 import { Icon, Strip, hoursOf, plural } from "../ui/bits";
 import { Sheet } from "../ui/dialogs";
-import { ShareSheet } from "./Share";
+import { canPrint } from "../pwa";
+import { ShareSheet, sharePdf } from "./Share";
 
 const SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -129,9 +130,10 @@ export function SchedulePage({ s }: { s: Schedule }) {
             <p className="dim">For A/B days and days off, use the <a href="#/calendar">calendar</a>.</p>
           </section>
           <section className="card actions">
-            <button className="btn plain" onClick={() => window.print()}><Icon name="print" />Print</button>
+            <button className="btn plain" onClick={() => canPrint() ? window.print() : void sharePdf(s, h24)}><Icon name="print" />Print</button>
             <button className="btn plain" onClick={copy}><Icon name="copy" />Duplicate</button>
             <button className="btn plain warn" onClick={() => { deleteSchedule(s.id); go("/schedules"); }}><Icon name="trash" />Delete</button>
+            {!canPrint() && <p className="dim">Print opens a menu. Scroll down in it and tap <b>Print</b>.</p>}
           </section>
         </div>
       </div>

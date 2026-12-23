@@ -290,6 +290,7 @@ input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red
 .rows .dim { grid-column: 3; grid-row: 1 / span 2; }
 .rows .icon-btn { grid-column: 4; grid-row: 1 / span 2; }
 .actions { display: grid; justify-items: start; gap: 2px; padding: 10px 8px; }
+.actions .dim { padding: 6px 16px 8px; }
 
 /* editing */
 .name-input { font-size: 20px; font-weight: 700; }
