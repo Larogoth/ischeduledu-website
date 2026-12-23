@@ -58,7 +58,7 @@
   [headers.values]
     X-DNS-Prefetch-Control = "on"
 
-# Bells for a closed web app. Runs once a minute, about 43,800 times a month. It does nothing until
-# the keys described in app/README.md are set. To turn it off, delete the two lines below and deploy.
-[functions."ring"]
-  schedule = "* * * * *"
+# Bells for a closed web app. Off until you remove the # from the two lines below and add the
+# keys described in app/README.md. It then runs once a minute, about 43,800 times a month.
+# [functions."ring"]
+#   schedule = "* * * * *"

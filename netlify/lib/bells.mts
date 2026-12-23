@@ -74,10 +74,8 @@ export async function forgetDevice(store: Store, endpoint: string) {
 /** Rings this minute's bells, plus any the last few runs missed. */
 export async function ringDue(store: Store, now: number, send: (d: Device, at: number) => Promise<unknown>) {
   const minute = Math.floor(now / MINUTE);
-  // All at once: this runs every minute, and the host charges for the time it takes.
-  const due = await Promise.all([3, 2, 1, 0].map((ago) => store.list(`due/${minute - ago}/`)));
-  for (const keys of due) {
-    await each(keys, async (key) => {
+  for (let m = minute - 3; m <= minute; m++) {
+    await each(await store.list(`due/${m}/`), async (key) => {
       const id = key.split("/")[2];
       const [saved, at] = await Promise.all([store.get(`device/${id}`) as Promise<Saved | null>, store.get(key)]);
       // Deleted before sending, so an overlapping run can't ring the same bell twice.

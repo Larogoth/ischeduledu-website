@@ -32,7 +32,7 @@ notifications. It needs Netlify; on another host the option stays hidden.
 1. Make keys: `npx web-push generate-vapid-keys`
 2. In Netlify, add the environment variables `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Keep the private one secret.
    `VAPID_CONTACT` is optional: a `mailto:` or `https:` address for push services to reach you.
-3. Deploy. The two `[functions."ring"]` lines in `netlify.toml` run it.
+3. In `netlify.toml`, remove the `#` from the two `[functions."ring"]` lines and deploy.
 
 It runs once a minute, about 43,800 times a month, so check that against your Netlify plan. The server stores each
 device's push address and bell times, never schedule or class names. iPhones and iPads need iOS 16.4 or later with the
