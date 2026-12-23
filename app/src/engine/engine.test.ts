@@ -243,6 +243,11 @@ describe("safety", () => {
     }
     expect(momentAt(planFor(sampleData("2026-09-19", 1080), "2026-09-19").blocks, 1080).phase).toBe("class");
   });
+  it("opens a link pasted with the message around it", () => {
+    const day = sampleData("2026-09-14").schedules[0];
+    expect(decodeShare(`Here you go: https://ischeduledu.app/import?${encodeShare(day)} See you Monday!`).blocks.length).toBe(day.blocks.length);
+    expect(decodeShare(`https://ischeduledu.app/import?${encodeShare(day)}\n\nSent from my iPhone`).name).toBe(day.name);
+  });
   describe("the printed page", () => {
     const file = (n: string) => new Uint8Array(readFileSync(new URL(`../fonts/overpass-${n}.ttf`, import.meta.url)));
     const fonts = { body: file("body"), bold: file("bold") };

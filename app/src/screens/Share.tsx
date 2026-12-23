@@ -18,7 +18,7 @@ export const shareLink = (s: Schedule) => `${location.origin}/import?${encodeSha
 export const asText = (s: Schedule, h24: boolean) =>
   [s.name, hoursOf(s, h24), "", ...[...s.blocks].sort(byStart).map((b) => `${formatRange(b.start, b.end, h24)}  ${b.name} (${formatDuration(b.end - b.start)})`)].join("\n");
 
-export function save(name: string, type: string, content: BlobPart) {
+function save(name: string, type: string, content: BlobPart) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([content], { type }));
   a.download = name;

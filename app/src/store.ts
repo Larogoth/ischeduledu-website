@@ -65,6 +65,7 @@ export function updateWithUndo(message: string, patch: Parameters<typeof update>
 
 export function setDemo(on: boolean) {
   demo = on;
+  dropUndo();
   if (on) {
     const now = new Date();
     data = sampleData(isoOf(now), minutesNow(now));
@@ -77,6 +78,7 @@ export function setDemo(on: boolean) {
 
 export const replaceAll = (raw: unknown) => {
   demo = false;
+  dropUndo();
   commit(cleanData(raw));
 };
 
@@ -117,6 +119,8 @@ const emit = () => toastListeners.forEach((f) => f());
 export const useToasts = () =>
   useSyncExternalStore((f) => (toastListeners.add(f), () => void toastListeners.delete(f)), () => toasts);
 export const dismissToast = (id: number) => { toasts = toasts.filter((t) => t.id !== id); emit(); };
+/** An Undo from the sample must never be put over real schedules, or an old one over a restored backup. */
+const dropUndo = () => { toasts = toasts.filter((t) => t.sticky); emit(); };
 export function toast(text: string, action?: Toast["action"], sticky = false, ms = action ? 8000 : 4000) {
   const id = nextId++;
   toasts = [...toasts.filter((t) => t.sticky).slice(-1), { id, text, action, sticky }];

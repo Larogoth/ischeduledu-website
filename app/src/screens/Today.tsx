@@ -71,7 +71,7 @@ function Hero({ plan, now }: { plan: DayPlan; now: Date }) {
       <div className="hero-words">
         {n.kicker && <p className="kicker">{n.kicker}</p>}
         <h2>{n.name}</h2>
-        {n.left && <p className="count" role="timer">{n.left}</p>}
+        {n.left && <p className="count" role="timer" style={{ "--chars": n.left.length } as React.CSSProperties}>{n.left}</p>}
         <p className="hero-after">{n.after}</p>
         {n.also.map((b) => <p key={b.id} className="hero-after">Also now: {b.name}, until {formatTime(b.end, data.settings.clock24)}</p>)}
         {n.kicker === "Now" && <p className="hero-next">{n.next ? <>Next: <b>{n.next.name}</b> at {formatTime(n.next.start, data.settings.clock24)}</> : "Last one today"}</p>}

@@ -10,11 +10,11 @@ let ctx: AudioContext | null = null;
 let ding: Promise<AudioBuffer> | null = null;
 let stopSound: (() => void) | null = null;
 
-/** Browsers only allow sound after a tap, so this runs on the first one. */
+/** Browsers only allow sound after a tap. It runs on every one: a phone call or a locked screen turns sound back off. */
 export function unlockSound() {
   try {
     ctx ??= new AudioContext();
-    if (ctx.state === "suspended") void ctx.resume();
+    if (!soundReady()) void ctx.resume().catch(() => {});
     ding ??= fetch(`${import.meta.env.BASE_URL}ding.mp3`).then((r) => r.arrayBuffer()).then((b) => ctx!.decodeAudioData(b));
     ding.catch(() => (ding = null));
   } catch { /* no audio on this device */ }
@@ -53,6 +53,11 @@ export async function playSound(kind: Settings["sound"], volume: number, forSeco
     stopSound = null;
   };
   const buffer = kind === "ding" ? await ding?.catch(() => null) : null;
+  const stop = stopSound;
+  // Sound that can't play now would be saved up and ring minutes late, at the next tap. Drop it instead.
+  if (!soundReady()) await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 700))]);
+  if (stop !== stopSound) return;
+  if (!soundReady()) return stop?.();
   const once = () => {
     const t = c.currentTime + 0.02;
     if (buffer) {
@@ -66,7 +71,6 @@ export async function playSound(kind: Settings["sound"], volume: number, forSeco
       [659, 523, 587, 392].forEach((hz, i) => strike(c, out, t + i * 0.55, hz, 2.4, [[1, 0.35], [2, 0.1], [3.01, 0.05]]));
     }
   };
-  const stop = stopSound;
   once();
   if (forSeconds) {
     timer = window.setInterval(once, kind === "bell" ? 2600 : kind === "chime" ? 4200 : 5900);
@@ -138,8 +142,10 @@ export function startRinger() {
   } catch {
     plain();
   }
-  document.addEventListener("visibilitychange", check);
-  const first = () => { unlockSound(); window.removeEventListener("pointerdown", first); window.removeEventListener("keydown", first); };
-  window.addEventListener("pointerdown", first);
-  window.addEventListener("keydown", first);
+  document.addEventListener("visibilitychange", () => {
+    if (ctx && document.visibilityState === "visible") unlockSound();
+    check();
+  });
+  window.addEventListener("pointerdown", unlockSound);
+  window.addEventListener("keydown", unlockSound);
 }
