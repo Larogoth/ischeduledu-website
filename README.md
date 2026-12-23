@@ -16,7 +16,7 @@ npm run build       # everything, into dist/
 | `src/pages/`, `src/posts/` | The website's pages and articles, listed in `src/pages.ts`. |
 | `src/styles.css` | How the website looks. The colors match the app's. |
 | `src/links.ts` | Email address and social pages. |
-| `app/src/coffee.ts` | The Buy Me a Coffee link. While it's empty, the coffee buttons stay hidden. |
+| `app/src/coffee.ts` | The Buy Me a Coffee link. Empty it to hide the coffee buttons. |
 | `public/shots/` | Pictures of the app. `scripts/shots.mjs` takes them all again. |
 
 Every page is built as finished HTML, so it reads and searches well without JavaScript. Pages marked `live` in

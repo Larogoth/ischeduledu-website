@@ -1,5 +1,5 @@
 /**
- * Your Buy Me a Coffee page, for example "https://buymeacoffee.com/yourname".
- * While this is empty, every coffee button in the app and on the website stays hidden.
+ * The Buy Me a Coffee page that every coffee button opens.
+ * If this is emptied, the buttons in the app and on the website disappear.
  */
-export const COFFEE_URL: string = "";
+export const COFFEE_URL: string = "https://buymeacoffee.com/bretmay";
