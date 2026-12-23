@@ -1,0 +1,83 @@
+import { useMemo, useState } from "react";
+import qrcode from "qrcode-generator";
+import { encodeShare, toIscheduleFile } from "../engine/share";
+import { pdfCanWrite, toPdf } from "../engine/pdf";
+import { byStart } from "../engine/resolve";
+import { formatDuration, formatRange } from "../engine/time";
+import type { Schedule } from "../engine/types";
+import { toast, useData } from "../store";
+import { Icon, hoursOf } from "../ui/bits";
+import { Sheet } from "../ui/dialogs";
+
+/** One link for everyone: the iPhone app opens it directly, any other device gets a page that hands it to the web app. */
+export const shareLink = (s: Schedule) => `${location.origin}/import?${encodeShare(s)}`;
+
+export const asText = (s: Schedule, h24: boolean) =>
+  [s.name, hoursOf(s, h24), "", ...[...s.blocks].sort(byStart).map((b) => `${formatRange(b.start, b.end, h24)}  ${b.name} (${formatDuration(b.end - b.start)})`)].join("\n");
+
+export function save(name: string, type: string, content: BlobPart) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+}
+const fileName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, "-").trim() || "Schedule";
+
+/** The phone's own share menu when it takes files, a download everywhere else. */
+export async function shareFile(name: string, type: string, content: BlobPart) {
+  const file = new File([content], name, { type });
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try { return await navigator.share({ files: [file] }); } catch (e) { if ((e as Error).name === "AbortError") return; }
+  }
+  save(name, type, content);
+}
+
+export async function copyText(text: string, what: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(`${what} copied`);
+  } catch {
+    toast("Couldn't copy. Select the text and copy it yourself.");
+  }
+}
+
+function Qr({ text }: { text: string }) {
+  const made = useMemo(() => {
+    try {
+      const q = qrcode(0, "L");
+      q.addData(text);
+      q.make();
+      const n = q.getModuleCount();
+      let d = "";
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+      return { d, size: n + 8 };
+    } catch {
+      return null;
+    }
+  }, [text]);
+  if (!made) return <p className="note"><Icon name="warn" size={18} />This schedule is too long for a code. Send the link instead.</p>;
+  return <svg className="qr" viewBox={`0 0 ${made.size} ${made.size}`} shapeRendering="crispEdges" role="img" aria-label="Code to scan"><rect width="100%" height="100%" fill="#fff" /><path d={made.d} fill="#16182B" /></svg>;
+}
+
+export function ShareSheet({ s, onClose }: { s: Schedule; onClose: () => void }) {
+  const h24 = useData().settings.clock24;
+  const [link] = useState(() => shareLink(s));
+  const text = asText(s, h24);
+  const pdf = () => pdfCanWrite(s) ? void shareFile(`${fileName(s.name)}.pdf`, "application/pdf", toPdf(s, h24)) : window.print();
+  return (
+    <Sheet title={`Share ${s.name}`} onClose={onClose}>
+      <div className="share">
+        <Qr text={link} />
+        <p>Scan with a phone camera. It opens in the iPhone app or in any browser.</p>
+        <div className="share-list">
+          {"share" in navigator && <button className="btn primary" onClick={() => navigator.share({ title: s.name, text: `${s.name} on iSchedulEDU`, url: link }).catch(() => {})}><Icon name="share" />Send</button>}
+          <button className="btn" onClick={() => copyText(link, "Link")}><Icon name="link" />Copy link</button>
+          <button className="btn" onClick={() => copyText(text, "Schedule")}><Icon name="copy" />Copy as text</button>
+          <button className="btn" onClick={pdf}><Icon name="down2" />PDF</button>
+          <button className="btn" onClick={() => shareFile(`${fileName(s.name)}.ischedule`, "application/json", toIscheduleFile(s))}><Icon name="down2" />Schedule file</button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}

@@ -1,0 +1,23 @@
+{
+  "id": "/app/",
+  "name": "iSchedulEDU",
+  "short_name": "iSchedulEDU",
+  "description": "Your class schedule and bells, on any phone, tablet or computer.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#EAF3FA",
+  "theme_color": "#EAF3FA",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/app/icons/icon-192-v1.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app/icons/icon-512-v1.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/app/icons/maskable-512-v1.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Classroom display", "url": "/app/#/board" },
+    { "name": "New schedule", "url": "/app/#/new" }
+  ],
+  "share_target": { "action": "/app/", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
+  "file_handlers": [{ "action": "/app/", "accept": { "application/json": [".ischedule"] } }]
+}

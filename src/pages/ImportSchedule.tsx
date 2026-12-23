@@ -599,6 +599,13 @@ const ImportSchedule = () => {
                       <div className="space-y-6">
                         {/* Primary Download Section */}
                         <div className="text-center">
+                          {/* The same link, opened in the web app */}
+                          <a
+                            href={`/app/#/import${window.location.search}`}
+                            className="inline-flex items-center justify-center w-full max-w-sm rounded-lg bg-[#FFD02E] hover:bg-[#F2BE0C] text-[#16182B] text-lg font-bold px-6 py-4 mb-4 shadow-lg"
+                          >
+                            Open in the web app
+                          </a>
                           <a 
                             href="https://apps.apple.com/us/app/ischeduledu/id6504114850?itscg=30200&itsct=apps_box_badge"
                             target="_blank"
@@ -769,6 +776,13 @@ const ImportSchedule = () => {
                       <div className="space-y-8">
                         {/* Primary CTA */}
                         <div className="text-center">
+                          {/* The same link, opened in the web app */}
+                          <a
+                            href={`/app/#/import${window.location.search}`}
+                            className="inline-flex items-center justify-center w-full max-w-sm rounded-lg bg-[#FFD02E] hover:bg-[#F2BE0C] text-[#16182B] text-lg font-bold px-6 py-4 mb-4 shadow-lg"
+                          >
+                            Open in the web app
+                          </a>
                           <a 
                             href="https://apps.apple.com/us/app/ischeduledu/id6504114850?itscg=30200&itsct=apps_box_badge"
                             target="_blank"

@@ -1,3 +1,6 @@
+# The web app (see app/README.md). Has to come before the catch-all below.
+/app/*    /app/index.html   200
+
 # Netlify redirects for SPA
 # Handle all routes and redirect to index.html for client-side routing
 /*    /index.html   200
