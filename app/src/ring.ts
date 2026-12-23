@@ -52,12 +52,13 @@ export async function playSound(kind: Settings["sound"], volume: number, forSeco
     setTimeout(() => out.disconnect(), 300);
     stopSound = null;
   };
+  const stop = stopSound; // kept from before the waits below, so a Stop pressed during them counts
   const buffer = kind === "ding" ? await ding?.catch(() => null) : null;
-  const stop = stopSound;
+  if (stop !== stopSound) return;
   // Sound that can't play now would be saved up and ring minutes late, at the next tap. Drop it instead.
   if (!soundReady()) await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 700))]);
   if (stop !== stopSound) return;
-  if (!soundReady()) return stop?.();
+  if (!soundReady()) return stop();
   const once = () => {
     const t = c.currentTime + 0.02;
     if (buffer) {
@@ -74,7 +75,7 @@ export async function playSound(kind: Settings["sound"], volume: number, forSeco
   once();
   if (forSeconds) {
     timer = window.setInterval(once, kind === "bell" ? 2600 : kind === "chime" ? 4200 : 5900);
-    setTimeout(() => stop === stopSound && stop?.(), forSeconds * 1000);
+    setTimeout(() => stop === stopSound && stop(), forSeconds * 1000);
   }
 }
 
