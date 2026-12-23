@@ -38,7 +38,7 @@ export function Timeline({ lanes, compact = false, scrollToNow = false }: { lane
 
   const slim = (b: Block) => scale.y(b.end) - scale.y(b.start) < 52;
   // Across a one-line class the line would strike out its name. The tag and the outline say enough there.
-  const tagOnly = (l: Lane) => !compact && l.blocks.some((b) => l.now !== undefined && l.now >= b.start && l.now < b.end && slim(b));
+  const tagOnly = (l: Lane) => l.blocks.some((b) => l.now !== undefined && l.now >= b.start && l.now < b.end && slim(b));
 
   return (
     <div className={`tl${compact ? " compact" : ""}`} style={{ "--lanes": lanes.length } as React.CSSProperties}>

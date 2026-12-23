@@ -7,7 +7,7 @@ import { pushKey, pushOn, pushSupported, turnPushOff, turnPushOn } from "../push
 import { playSound } from "../ring";
 import { cleanData, emptyData } from "../engine/defaults";
 import { getData, replaceAll, toast, update, useData } from "../store";
-import { Choice, Field, Icon, Switch, plural } from "../ui/bits";
+import { Coffee, Choice, Field, Icon, Switch, plural } from "../ui/bits";
 import { Sheet, ask } from "../ui/dialogs";
 import { save, shareFile } from "./Share";
 
@@ -137,8 +137,8 @@ export function Settings() {
           <a className="btn" href="#/help"><Icon name="help" />Guides and questions</a>
           <a className="btn" href="mailto:ischeduledu@gmail.com?subject=iSchedulEDU%20web%20app">Email us</a>
           <a className="btn plain" href="/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>
-          <a className="btn plain" href="https://apps.apple.com/app/id6504114850?action=write-review" target="_blank" rel="noopener">Rate the iPhone app</a>
         </section>
+        <Coffee />
       </div>
       {cal && <CalendarSheet onClose={() => setCal(false)} />}
     </main>

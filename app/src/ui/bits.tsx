@@ -3,6 +3,7 @@ import { formatTime, inputTime, parseTime } from "../engine/time";
 import { PALETTE, type Block, type Minutes, type Schedule } from "../engine/types";
 import { byStart } from "../engine/resolve";
 import { useData } from "../store";
+import { COFFEE_URL } from "../coffee";
 
 const PATHS = {
   today: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3.5 2",
@@ -19,6 +20,7 @@ const PATHS = {
   board: "M3 5h18v11H3ZM12 16v4M8 20h8", pencil: "M5 19l1-4L16 5l3 3L9 18Z", camera: "M4 8h3.500L9 5.500h6L16.500 8H20v11H4ZM12 16.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400Z",
   down2: "M12 4v11M8 11.500l4 3.500 4-3.500M5 19.500h14", swap: "M5 9h13l-3.500-3.500M19 15H6l3.500 3.500", warn: "M12 4 3 19.500h18ZM12 10v4.500M12 17v.2",
   help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.500 9.700a2.500 2.500 0 1 1 3.600 2.300c-.8.400-1.100.9-1.100 1.700M12 16.700v.2", link: "M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700L12 17",
+  cup: "M5 9h11v6a4.500 4.500 0 0 1-4.500 4.500h-2A4.500 4.500 0 0 1 5 15ZM16 10.500h1.500a2.500 2.500 0 0 1 0 5H16M8.500 3.500v2.500M12.500 3.500v2.500",
 } as const;
 export type IconName = keyof typeof PATHS;
 export const Icon = ({ name, size = 22 }: { name: IconName; size?: number }) => (
@@ -162,3 +164,12 @@ export function hoursOf(s: Pick<Schedule, "blocks">, h24: boolean): string {
   return `${formatTime(Math.min(...s.blocks.map((b) => b.start)), h24)} – ${formatTime(Math.max(...s.blocks.map((b) => b.end)), h24)}`;
 }
 export const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+
+/** Only for Settings and Help. Students see Today and the classroom display, so it never goes there. */
+export const Coffee = () => COFFEE_URL ? (
+  <section className="card stack">
+    <h2>Say thanks</h2>
+    <p>iSchedulEDU is free, and one teacher makes it. If it saved you some time, you can buy me a coffee. Nothing is locked if you don't.</p>
+    <a className="btn" href={COFFEE_URL} target="_blank" rel="noopener"><Icon name="cup" />Buy me a coffee</a>
+  </section>
+) : null;

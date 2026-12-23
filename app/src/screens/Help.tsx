@@ -1,4 +1,4 @@
-import { Icon } from "../ui/bits";
+import { Coffee, Icon } from "../ui/bits";
 
 const GUIDES: [string, string, string[]][] = [
   ["Make equal classes", "#/build", ["Enter when school starts and ends, and how many classes you teach.", "Add lunch, recess or homeroom under Set times. They stay put and classes share the rest.", "Add minutes between classes if students need time to move.", "Check the day on the right, choose its weekdays and save."]],
@@ -10,7 +10,7 @@ const FAQ: [string, string][] = [
   ["Will bells ring if my phone is locked?", "Not from a web page by itself. In Settings you can put bells in your phone's calendar, which rings when locked. If this site offers Ring when the app is closed, that works too. On iPhone and iPad, add the app to your Home Screen first."],
   ["Why didn't I hear a bell?", "Browsers stay silent until you've tapped the page once after opening it. Also check the device volume, the bell icon on that class, and the bell for that weekday in Calendar."],
   ["Does it work without internet?", "Yes. After the first visit everything runs on your device. Updates arrive the next time you're online."],
-  ["How do I move schedules from the iPhone app?", "In the iPhone app, open a schedule and share it as a code or link. Open it here with Import. Do this once for each schedule."],
+  ["How do I move schedules from the iPhone app?", "In the iPhone app, open a schedule and share it as a code or link. Open it here with Import. Do this once for each schedule, and don't delete the iPhone app until you're done: it's no longer in the App Store."],
   ["How do I use it on another device?", "Save a backup in Settings and restore it on the other device, or share single schedules by code or link."],
   ["Can students see the time left?", "Open Classroom display from Today and put it on your projector. The colored slice shrinks until class ends, and the screen stays awake."],
   ["Who can see my schedules?", "They stay on your device. A shared link holds the whole schedule inside it, so anyone with the link can read that one schedule."],
@@ -29,5 +29,6 @@ export const Help = () => (
       <h2>Questions</h2>
       {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
     </section>
+    <Coffee />
   </main>
 );

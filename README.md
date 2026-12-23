@@ -1,69 +1,26 @@
-# Welcome to your Lovable project
+# iSchedulEDU
 
-## Project info
+The website at [ischeduledu.app](https://ischeduledu.app) and the web app it opens, at `/app/`. Pushing to `main` publishes both.
 
-**URL**: https://lovable.dev/projects/9d95f554-421a-4312-bcee-fd6de79c558b
-
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/9d95f554-421a-4312-bcee-fd6de79c558b) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+npm install
+npm run dev         # the website
+npm run app:dev     # the app
+npm run app:test    # tests, then type checks for both
+npm run build       # everything, into dist/
 ```
 
-**Edit a file directly in GitHub**
+| Where | What |
+|---|---|
+| `app/` | The web app. It has [its own notes](app/README.md). |
+| `src/pages/`, `src/posts/` | The website's pages and articles, listed in `src/pages.ts`. |
+| `src/styles.css` | How the website looks. The colors match the app's. |
+| `src/links.ts` | Email address and social pages. |
+| `app/src/coffee.ts` | The Buy Me a Coffee link. While it's empty, the coffee buttons stay hidden. |
+| `public/shots/` | Pictures of the app. `scripts/shots.mjs` takes them all again. |
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Every page is built as finished HTML, so it reads and searches well without JavaScript. Pages marked `live` in
+`src/pages.ts` also run in the browser: the home page, and `/import`, which opens a shared schedule. The website uses
+the app's own scheduler, so the examples always match what the app does.
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with .
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/9d95f554-421a-4312-bcee-fd6de79c558b) and click on Share -> Publish.
-
-## I want to use a custom domain - is that possible?
-
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+Links from the old iPhone app (`/import?data=…`, `/faq`, `/privacy-policy`) must keep working.
