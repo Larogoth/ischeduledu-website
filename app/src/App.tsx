@@ -28,7 +28,7 @@ function Screen({ route }: { route: string }) {
   if (a === "today") return <Today iso={IS_DATE.test(b ?? "") ? b : undefined} />;
   if (a === "day" && IS_DATE.test(b ?? "")) return <EditDay key={b} iso={b} />;
   if (a === "calendar") return <Calendar />;
-  if (a === "new") return <Library startNew />;
+  if (a === "new") return <Library key="new" startNew />;
   if (a === "build") return <Builder />;
   if (a === "import") return <Import query={query} />;
   if (a === "settings") return <Settings />;
@@ -98,7 +98,7 @@ export function App() {
             {route !== "/today" && <NavNow />}
           </nav>
           <div className="content">
-            {demo && <aside className="banner" aria-label="Sample"><span>This is a sample. Nothing here is saved.</span><button className="btn small" onClick={() => { setDemo(false); go("/build"); }}>Set up mine</button><button className="btn small plain" onClick={() => { setDemo(false); replace("/today"); }}>Leave sample</button></aside>}
+            {demo && <aside className="banner" aria-label="Sample"><span>This is a sample. Nothing here is saved.</span><button className="btn small" onClick={() => { setDemo(false); go("/new"); }}>Set up mine</button><button className="btn small plain" onClick={() => { setDemo(false); replace("/today"); }}>Leave sample</button></aside>}
             {failed && <aside className="banner bad" aria-label="Problem"><span>This browser isn't letting the app save. Leave private browsing or free up space, or your changes will be lost.</span></aside>}
             <Screen route={route} />
           </div>
