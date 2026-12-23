@@ -19,7 +19,7 @@ export default function About() {
       <p>I had been wanting to create an app of my own for a while but never could come up with the right idea. One day I got the idea to see if I could automate the process of generating schedules with evenly distributed times and began the journey to what is now iSchedulEDU.</p>
       <h2>From iPhone app to every device</h2>
       <p>The first version came out in June 2024 for iPhone and iPad. That was a good start, but schools run on all kinds of devices. A Chromebook cart, a classroom PC and an Android phone couldn't open it.</p>
-      <p>So iSchedulEDU is now a web app. It opens in the browser on any of them, and you can add it to your Home Screen so it feels like any other app. It still makes equal schedules, handles A/B days, shares by link and rings at the end of class. It also gained a classroom display, one-day changes and a week view.</p>
+      <p>So iSchedulEDU is now a web app. It opens in the browser on any of them, and you can add it to your Home Screen so it feels like any other app. It still makes equal schedules, handles A/B days, shares by link and rings at the end of class. It also gained a classroom display and one-day changes.</p>
       <p>The iPhone app is no longer in the App Store. If you still have it, you can <a href="/faq/">move your schedules over</a>.</p>
       <h2>If you bought the iPhone app</h2>
       <p>Thank you. You paid for the first version, and that helped it get this far. The web app is free for you like it is for everyone, and you don't owe anything more.</p>
