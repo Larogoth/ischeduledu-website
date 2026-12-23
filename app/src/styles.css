@@ -27,7 +27,7 @@ html.locked { overflow: hidden; }
 body { background: var(--ground); color: var(--ink); font: 450 17px/1.45 Overpass, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3 { line-height: 1.12; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
 /* Long names with no spaces wrap instead of pushing the page sideways. */
-h1, h2, .note, .field small, .legend > span, .toast span, .hero-after, .hero-next, .board-after, .banner span, .lead { overflow-wrap: anywhere; min-width: 0; }
+h1, h2, .note, .field small, .legend > span, .toast span, .hero-after, .hero-next, .board-after, .banner span, .lead, .empty { overflow-wrap: anywhere; min-width: 0; }
 h1 { font-size: clamp(30px, 4.6vw, 42px); }
 h2 { font-size: 21px; }
 h3 { font-size: 17px; }
@@ -163,7 +163,7 @@ input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red
 /* today */
 .day-head .head-tools { flex: 1 1 auto; justify-content: flex-end; }
 .today-grid { display: grid; gap: 20px; }
-.today-grid > *, .day-only > * { min-width: 0; }
+.today-grid > *, .cal-grid > *, .build-grid > *, .sched-grid > *, .day-only > * { min-width: 0; }
 .hero { border-radius: 24px; padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(84px, 30vw, 34%); gap: 6px 14px; align-items: center; transition: background .6s; }
 .kicker { font-weight: 750; font-size: 16px; }
 .hero h2 { font-size: clamp(27px, 7.4vw, 36px); overflow-wrap: anywhere; }
@@ -239,8 +239,8 @@ input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red
 /* calendar */
 .cal-grid, .sched-grid, .build-grid { display: grid; gap: 22px; align-items: start; }
 .cal-grid > *, .sched-grid > *, .build-grid > * { min-width: 0; }
-@media (min-width: 1040px) { .cal-grid { grid-template-columns: 1fr 360px; } .build-grid { grid-template-columns: 1fr 1fr; } .build-result { position: sticky; top: 24px; } }
-@media (min-width: 760px) { .sched-grid { grid-template-columns: 1fr 330px; } }
+@media (min-width: 1040px) { .cal-grid { grid-template-columns: minmax(0, 1fr) 360px; } .build-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .build-result { position: sticky; top: 24px; } }
+@media (min-width: 760px) { .sched-grid { grid-template-columns: minmax(0, 1fr) 330px; } }
 .month.card { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 12px; }
 .dow { text-align: center; font-weight: 700; font-size: 14px; color: var(--dim); padding: 4px 0 2px; }
 .dow abbr { text-decoration: none; }
@@ -277,9 +277,9 @@ input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red
 .search .icon { position: absolute; left: 13px; top: 12px; color: var(--dim); }
 .search input { padding-left: 44px !important; }
 .library { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 16px; }
-.library .card { display: grid; gap: 11px; color: inherit; text-decoration: none; height: 100%; align-content: start; }
+.library .card { min-width: 0; grid-template-columns: minmax(0, 1fr); display: grid; gap: 11px; color: inherit; text-decoration: none; height: 100%; align-content: start; }
 .library .card:hover { box-shadow: 0 0 0 2px var(--field); }
-.library p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.library p { overflow-wrap: anywhere; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
 .used { font-weight: 700; }
 .pick { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; text-align: left; border: 1.5px solid var(--field); border-radius: 14px; background: var(--card); padding: 14px; }
 .pick:hover { border-color: var(--ink); }
