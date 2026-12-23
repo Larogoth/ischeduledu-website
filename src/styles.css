@@ -88,7 +88,8 @@ button { cursor: pointer; }
 .hero-clock { display: grid; justify-items: center; gap: 18px; }
 .hero-clock .clock { width: min(430px, 100%); overflow: visible; }
 .hero-clock figcaption { display: inline-flex; align-items: center; gap: 9px; background: var(--card); border-radius: 14px; padding: 12px 18px 8px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.hero-clock i { width: 14px; height: 14px; border-radius: 4px; margin-top: -4px; }
+.hero-clock span { text-wrap: balance; }
+.hero-clock i { flex: none; width: 14px; height: 14px; border-radius: 4px; margin-top: -4px; }
 @media (max-width: 760px) {
   .hero .wrap { grid-template-columns: 1fr; }
   .hero-clock { grid-row: 1; grid-template-columns: 112px auto; justify-content: start; align-items: center; gap: 16px; }

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { MOVED } from "./engine/defaults";
 import { formatTime } from "./engine/time";
 import { stopRinging, useRinging } from "./ring";
 import { go, replace, useRoute } from "./router";
@@ -79,8 +80,9 @@ function Toasts() {
 
 export function App() {
   const route = useRoute();
-  const { settings } = useData();
+  const { settings, changes } = useData();
   const demo = useDemo();
+  const moved = Object.values(changes).some((c) => c.note === MOVED);
   const failed = useSaveFailed();
   useEffect(() => {
     if (settings.theme === "auto") delete document.documentElement.dataset.theme;
@@ -98,7 +100,7 @@ export function App() {
             {route !== "/today" && <NavNow />}
           </nav>
           <div className="content">
-            {demo && <aside className="banner" aria-label="Sample"><span>This is a sample. Nothing here is saved.</span><button className="btn small" onClick={() => { setDemo(false); go("/new"); }}>Set up mine</button><button className="btn small plain" onClick={() => { setDemo(false); replace("/today"); }}>Leave sample</button></aside>}
+            {demo && <aside className="banner" aria-label="Sample"><span>This is a sample. {moved && "School is out, so it's moved to this hour to show you the countdown. "}Nothing here is saved.</span><button className="btn small" onClick={() => { setDemo(false); go("/new"); }}>Set up mine</button><button className="btn small plain" onClick={() => { setDemo(false); replace("/today"); }}>Leave sample</button></aside>}
             {failed && <aside className="banner bad" aria-label="Problem"><span>This browser isn't letting the app save. Leave private browsing or free up space, or your changes will be lost.</span></aside>}
             <Screen route={route} />
           </div>
