@@ -82,6 +82,9 @@ export function cleanData(raw: unknown): Data {
   };
 }
 
+/** Marks a sample day that was moved to the current hour. */
+export const MOVED = "Moved to the current time, so you can see it running";
+
 /** A believable week, for looking around before setting anything up. */
 export function sampleData(today = isoOf(new Date()), now?: number): Data {
   const d = emptyData(today);
@@ -113,7 +116,7 @@ export function sampleData(today = isoOf(new Date()), now?: number): Data {
     // Evenings and weekends: move the day to the current time, so there's a countdown to see.
     const { blocks, name } = d.schedules[0];
     const shift = Math.min(Math.max(Math.round(now) - 500, -blocks[0].start), 1439 - blocks[blocks.length - 1].end);
-    d.changes = { [today]: { from: name, note: "Moved to the current time, so you can see it running", blocks: blocks.map((b) => ({ ...b, start: b.start + shift, end: b.end + shift })) } };
+    d.changes = { [today]: { from: name, note: MOVED, blocks: blocks.map((b) => ({ ...b, start: b.start + shift, end: b.end + shift })) } };
   }
   return cleanData(d);
 }
