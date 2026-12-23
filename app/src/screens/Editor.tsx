@@ -46,7 +46,7 @@ export function Editor({ title, name: name0, blocks: blocks0, id, onSave, back, 
       const me = all.find((b) => b.id === bid)!;
       const by = after - before;
       let next = all;
-      if (part === "start" && me.end - by > before) next = next.map((b) => (b.id === bid ? { ...b, end: Math.min(1439, b.end + by) } : b)); // keep its length
+      if (part === "start" && me.end > before) next = next.map((b) => (b.id === bid ? { ...b, end: Math.min(1439, b.end + by) } : b)); // keep its length
       if (ripple) {
         const edge = part === "start" ? me.end : before;
         const later = next.filter((b) => b.id !== bid && b.start >= edge);

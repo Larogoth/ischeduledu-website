@@ -6,10 +6,10 @@ import { checkForUpdate, install, isApple, isInstalled, useInstaller } from "../
 import { pushKey, pushOn, pushSupported, turnPushOff, turnPushOn } from "../push";
 import { playSound } from "../ring";
 import { cleanData, emptyData } from "../engine/defaults";
-import { getData, replaceAll, toast, update, useData } from "../store";
+import { getData, replaceAll, toast, update, useData, useDemo } from "../store";
 import { Coffee, Choice, Field, Icon, Switch, plural } from "../ui/bits";
 import { Sheet, ask } from "../ui/dialogs";
-import { save, shareFile } from "./Share";
+import { shareFile } from "./Share";
 
 declare const __BUILT__: string;
 
@@ -61,6 +61,7 @@ export function Settings() {
   const { settings: s } = useData();
   const set = (p: Partial<S>) => update((d) => ({ settings: { ...d.settings, ...p } }));
   const installer = useInstaller();
+  const demo = useDemo();
   const [cal, setCal] = useState(false);
   const [note, setNote] = useState(() => ("Notification" in window ? Notification.permission : "denied"));
 
@@ -75,7 +76,7 @@ export function Settings() {
       toast("That file isn't an iSchedulEDU backup.");
     }
   };
-  const backup = () => save(`iSchedulEDU backup ${isoOf(new Date())}.json`, "application/json", JSON.stringify({ app: "iSchedulEDU", data: getData() }, null, 1));
+  const backup = () => shareFile(`iSchedulEDU backup ${isoOf(new Date())}.json`, "application/json", JSON.stringify({ app: "iSchedulEDU", data: getData() }, null, 1));
 
   return (
     <main className="page">
@@ -122,7 +123,7 @@ export function Settings() {
           <p className="dim">Updated {__BUILT__}. New versions arrive by themselves.</p>
         </section>
 
-        <section className="card stack">
+        {!demo && <section className="card stack">
           <h2>Your data</h2>
           <p className="dim">Schedules are kept in this browser on this device. Save a backup to move them or keep them safe.</p>
           <div className="head-tools">
@@ -130,7 +131,7 @@ export function Settings() {
             <label className="btn file">Restore a backup<input type="file" accept=".json,application/json" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = ""; }} /></label>
           </div>
           <button className="btn plain warn" onClick={async () => { if (await ask({ title: "Erase everything?", body: "All schedules, days off and settings on this device will be deleted. Save a backup first if you might want them.", yes: "Erase", danger: true })) { replaceAll(emptyData()); toast("Everything was erased"); } }}><Icon name="trash" />Erase everything</button>
-        </section>
+        </section>}
 
         <section className="card stack">
           <h2>Help</h2>

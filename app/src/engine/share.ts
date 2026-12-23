@@ -102,7 +102,7 @@ export function decodeShare(text: string): Schedule {
   let parsed: unknown;
   try {
     let bytes = fromBase64(q.get("data") ?? "");
-    if (q.get("c") === "1") {
+    if (q.get("c")?.startsWith("1")) {
       if (bytes.length > 100_000) throw new Error();
       bytes = pako.inflateRaw(bytes);
     }

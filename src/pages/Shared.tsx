@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { formatDuration, formatRange, formatTime, minutesNow } from "../../app/src/engine/time";
 import type { Schedule } from "../../app/src/engine/types";
 import { Layout } from "../ui/Layout";
+
+const PrintSheet = lazy(() => import("../../app/src/ui/PrintSheet").then((m) => ({ default: m.PrintSheet })));
 
 /** What a shared link opens. The link holds the whole schedule, so this page needs no server. */
 export default function Shared() {
@@ -57,6 +59,7 @@ export default function Shared() {
               <button type="button" className="btn" onClick={() => window.print()}>Print</button>
             </div>
             <p className="small">Adding it is optional. It saves this schedule to iSchedulEDU on your device, free and with no account, so it can count down each class and ring at the end.</p>
+            <Suspense><PrintSheet s={s} h24={false} link={`${location.origin}/import${location.search}`} /></Suspense>
           </>
         )}
       </div>

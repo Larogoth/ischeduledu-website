@@ -47,3 +47,5 @@ export async function install() {
 }
 export const isInstalled = () => matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
 export const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+/** iPhones and iPads only print web pages from Safari itself. In a Home Screen app, print() does nothing at all. */
+export const canPrint = () => !isApple() || (!isInstalled() && /Version\//.test(navigator.userAgent));

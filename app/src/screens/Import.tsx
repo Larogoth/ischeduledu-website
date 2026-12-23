@@ -133,7 +133,7 @@ export function Import({ query }: { query: string }) {
         {scanning ? <Scanner onFound={read} onClose={() => setScanning(false)} /> : (
           <div className="head-tools">
             <button className="btn primary" onClick={() => { setError(""); setScanning(true); }}><Icon name="camera" />Use the camera</button>
-            <label className="btn file">Choose a photo<input type="file" accept="image/*" onChange={(e) => void open(e.target.files?.[0])} /></label>
+            <label className="btn file">Choose a photo<input type="file" accept="image/*" onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ""; }} /></label>
           </div>
         )}
       </section>
@@ -144,7 +144,7 @@ export function Import({ query }: { query: string }) {
       <section className="card stack">
         <h2>Open a file</h2>
         <p className="dim">Schedule files end in .ischedule.</p>
-        <label className="btn file">Choose a file<input type="file" onChange={(e) => void open(e.target.files?.[0])} /></label>
+        <label className="btn file">Choose a file<input type="file" onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ""; }} /></label>
       </section>
     </main>
   );
