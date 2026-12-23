@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { byStart } from "../engine/resolve";
 import { formatDuration, formatRange } from "../engine/time";
 import { LETTERS, uid, type Data, type Schedule } from "../engine/types";
@@ -7,7 +7,8 @@ import { deleteSchedule, saveSchedule, toast, update, updateWithUndo, useData } 
 import { Icon, Strip, hoursOf, plural } from "../ui/bits";
 import { Sheet } from "../ui/dialogs";
 import { canPrint } from "../pwa";
-import { ShareSheet, sharePdf } from "./Share";
+import { PrintSheet } from "../ui/PrintSheet";
+import { ShareSheet, shareLink, sharePdf, useSheetFonts } from "./Share";
 
 const SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -74,6 +75,8 @@ export function SchedulePage({ s }: { s: Schedule }) {
   const data = useData();
   const [sharing, setSharing] = useState(false);
   const h24 = data.settings.clock24;
+  const link = useMemo(() => shareLink(s), [s]);
+  useSheetFonts();
   const toggleDay = (i: number) => {
     const old = data.week[i].plan;
     const other = old && old !== s.id ? data.schedules.find((x) => x.id === old) : null;
@@ -138,6 +141,7 @@ export function SchedulePage({ s }: { s: Schedule }) {
         </div>
       </div>
       {sharing && <ShareSheet s={s} onClose={() => setSharing(false)} />}
+      <PrintSheet s={s} h24={h24} link={link} />
     </main>
   );
 }

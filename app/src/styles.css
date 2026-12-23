@@ -392,12 +392,18 @@ dialog::backdrop { background: rgb(14 15 28 / .55); }
   .board .count { font-size: min(17vw, 33vh); } .board h1 { font-size: min(6vw, 13vh); }
 }
 
+.print-sheet { display: none; }
 @media print {
   @page { margin: 14mm; }
+  @page sheet { margin: 0; }
+  .printable > * { display: none !important; }
+  .printable > .print-sheet { display: block !important; page: sheet; }
+  .print-sheet svg { display: block; width: 100%; max-height: 99.9vh; break-inside: avoid; font-family: Overpass, sans-serif; }
+  .print-sheet svg + svg { break-before: page; }
   :root { --ground: #fff !important; --card: #fff !important; --ink: #000 !important; --dim: #333 !important; --line: #bbb !important; }
   .nav, .no-print, .back, .head-tools, .toasts, .banner, dialog { display: none !important; }
-  .shell, .sched-grid { display: block !important; } .page { padding: 0; max-width: none; } .card { box-shadow: none; }
-  .rows { margin-top: 8mm; } .rows li { break-inside: avoid; } .strip { margin-top: 5mm; }
+  html, body, #root { min-height: 0 !important; height: auto !important; margin: 0; padding: 0 !important; }
+  .shell, .content { display: block !important; min-height: 0 !important; padding: 0 !important; } .page { padding: 0 !important; margin: 0 !important; max-width: none; min-height: 0; } .card { box-shadow: none; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

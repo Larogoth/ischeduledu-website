@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as pako from "pako";
 import { bellsFor, upcomingBells } from "./bells";
@@ -6,9 +7,10 @@ import { buildDay, refit, usualGap } from "./generate";
 import { toCalendar } from "./ics";
 import { columns, elasticScale } from "./layout";
 import { picturesToPdf, toPdf } from "./pdf";
+import { PAGE, drawSheet, measure, rowHeights } from "./sheet";
 import { momentAt, planFor, rotationLetters } from "./resolve";
 import { decodeShare, encodeShare, toIscheduleFile } from "./share";
-import { addDays, instant, parseTime } from "./time";
+import { addDays, formatDuration, formatTime, instant, parseTime } from "./time";
 import type { Block, Data, Schedule } from "./types";
 
 const t = (s: string) => parseTime(s)!;
@@ -241,16 +243,49 @@ describe("safety", () => {
     }
     expect(momentAt(planFor(sampleData("2026-09-19", 1080), "2026-09-19").blocks, 1080).phase).toBe("class");
   });
-  it("writes a PDF", () => {
-    const s = new TextDecoder("latin1").decode(toPdf(sampleData("2026-09-14").schedules[0], false));
-    expect(s.startsWith("%PDF-1.4")).toBe(true);
-  });
-  it("points every PDF index entry at its part", () => {
-    for (const made of [toPdf(sampleData("2026-09-14").schedules[0], false), picturesToPdf(["one", "three"], 30, 40)]) {
-      const s = String.fromCharCode(...made);
-      const table = s.slice(Number(/startxref\n(\d+)/.exec(s)![1])).match(/^\d{10} 00000 n /gm)!;
-      table.forEach((line, i) => expect(s.slice(parseInt(line, 10)).startsWith(`${i + 1} 0 obj\n`)).toBe(true));
-      for (const [, id] of s.matchAll(/(\d+) 0 R/g)) expect(Number(id)).toBeLessThanOrEqual(table.length);
-    }
+  describe("the printed page", () => {
+    const file = (n: string) => new Uint8Array(readFileSync(new URL(`../fonts/overpass-${n}.ttf`, import.meta.url)));
+    const fonts = { body: file("body"), bold: file("bold") };
+    const day = sampleData("2026-09-14").schedules[0];
+    const words = (s: Schedule, h24 = false) => {
+      const pages: string[][] = [];
+      drawSheet(s, h24, "https://ischeduledu.app/import?data=x", () => {
+        const page: string[] = [];
+        pages.push(page);
+        return { shape: () => {}, inside: (_, draw) => draw(), link: () => {}, text: (x, y, size, str, bold) => {
+          expect(x).toBeGreaterThanOrEqual(0);
+          expect(x + measure(str, size, bold)).toBeLessThanOrEqual(PAGE.w - 20);
+          expect(y).toBeLessThan(PAGE.h);
+          page.push(str);
+        } };
+      });
+      return pages;
+    };
+    it("is a PDF whose index points at every part", () => {
+      for (const made of [toPdf(day, false, "https://ischeduledu.app/", fonts), picturesToPdf("Día 🎉", [{ jpeg: "one", links: [] }, { jpeg: "three", links: [] }], 30, 40)]) {
+        const s = Array.from(made, (c) => String.fromCharCode(c)).join("");
+        expect(s.startsWith("%PDF-1.4")).toBe(true);
+        const table = s.slice(Number(/startxref\n(\d+)\n%%EOF$/.exec(s)![1])).match(/^\d{10} 00000 n /gm)!;
+        table.forEach((line, i) => expect(s.slice(parseInt(line, 10)).startsWith(`${i + 1} 0 obj\n`)).toBe(true));
+      }
+    });
+    it("shows every class with its start, end and length", () => {
+      const [page] = words(day);
+      for (const b of day.blocks) {
+        expect(page).toContain(b.name);
+        expect(page).toContain(`to ${formatTime(b.end)}`);
+        expect(page).toContain(formatDuration(b.end - b.start));
+      }
+      expect(words(day, true)[0]).toContain("to 14:30");
+    });
+    it("fits long names and long days", () => {
+      const block = (i: number, name: string) => ({ id: `${i}`, name, start: 420 + i * 20, end: 440 + i * 20, color: "#5BB8FF", alert: true });
+      const long = { id: "x", name: "Wednesday early release with an assembly and picture day retakes", blocks: Array.from({ length: 34 }, (_, i) => block(i, i % 2 ? "Intervention and enrichment with reading groups" : "Supercalifragilisticexpialidocious")) };
+      const pages = words(long);
+      expect(pages.length).toBe(3);
+      expect(pages.flat().filter((w) => w.startsWith("to ")).length).toBe(34);
+      expect(words({ id: "e", name: "Empty", blocks: [] }).length).toBe(1);
+      expect(rowHeights([10, 60, 60, 30], 400).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(400.1);
+    });
   });
 });

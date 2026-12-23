@@ -293,9 +293,16 @@ main > .parts, main > .guides, main > .lost, main > .shared { margin-top: clamp(
 .plan [aria-current] { background: var(--sunk); box-shadow: 0 0 0 2.5px var(--ink); }
 .plan [aria-current] em { color: var(--ink); font-weight: 750; }
 
+.print-sheet { display: none; }
 @media print {
   .top, .foot, .buttons, .after, .next, .shared .small { display: none !important; }
   :root { color-scheme: light; --ground: #fff; --ink: #000; --dim: #333; --card: #fff; }
-  .plan i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .plan [aria-current] { box-shadow: none; background: none; }
+  @page sheet { margin: 0; }
+  .shared:has(.print-sheet) { width: auto; max-width: none; margin: 0; padding: 0; }
+  .shared:has(.print-sheet) > * { display: none !important; }
+  .shared > .print-sheet { display: block !important; page: sheet; }
+  .print-sheet svg { display: block; width: 100%; max-height: 99.9vh; break-inside: avoid; font-family: Overpass, sans-serif; }
+  .print-sheet svg + svg { break-before: page; }
 }

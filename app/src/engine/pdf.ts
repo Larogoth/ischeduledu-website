@@ -1,109 +1,80 @@
-import { formatDuration, formatTime } from "./time";
+import * as pako from "pako";
+import { BODY, BOLD } from "../fonts/widths";
+import { PAGE, drawSheet, inFont, winCode, type Look } from "./sheet";
 import type { Schedule } from "./types";
 
-// A one-page-at-a-time PDF writer using the fonts every PDF reader has, so sharing works offline.
+// A small PDF writer, so sharing works offline. It builds the file as text with one character per byte.
 
-const W = 612;
-const H = 792;
-/** Unicode punctuation that WinAnsi has at other positions. */
-const WIN: Record<string, number> = { "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "…": 133, "€": 128 };
+export interface Fonts { body: Uint8Array; bold: Uint8Array }
+export interface Link { x: number; y: number; w: number; h: number; url: string }
 
-/** The built-in PDF fonts only cover Western European letters. */
-export const pdfCanWrite = (s: Schedule) =>
-  [...(s.name + s.blocks.map((b) => b.name).join(""))].every((c) => c.charCodeAt(0) < 256 || c in WIN);
+const bytes = (a: Uint8Array) => { let s = ""; for (let i = 0; i < a.length; i += 4096) s += String.fromCharCode(...a.subarray(i, i + 4096)); return s; };
+const binary = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
+const packed = (dict: string, raw: Uint8Array) => { const z = bytes(pako.deflate(raw)); return `<< ${dict} /Filter /FlateDecode /Length ${z.length} >>\nstream\n${z}\nendstream`; };
+const quote = (s: string) => `(${[...s].map((c) => { const n = winCode(c) || 63; return n < 32 || n > 126 || "()\\".includes(c) ? "\\" + n.toString(8).padStart(3, "0") : c; }).join("")})`;
+const unicode = (s: string) => `<FEFF${Array.from({ length: s.length }, (_, i) => s.charCodeAt(i).toString(16).padStart(4, "0")).join("")}>`;
 
-const encode = (s: string) =>
-  [...s].map((c) => {
-    const n = WIN[c] ?? (c.codePointAt(0)! < 256 ? c.charCodeAt(0) : 63);
-    return n < 32 || n > 126 || c === "(" || c === ")" || c === "\\" ? "\\" + n.toString(8).padStart(3, "0") : c;
-  }).join("");
+/** The fonts inside the PDF cover Western European letters. */
+export const pdfCanWrite = (s: Schedule) => inFont(s.name + s.blocks.map((b) => b.name).join(""));
 
-/** What a page is drawn with. Points, from the top left of a US Letter page. */
-export interface Pen {
-  color(hex: string): void;
-  rect(x: number, y: number, w: number, h: number): void;
-  text(x: number, y: number, size: number, str: string, bold?: boolean, max?: number): void;
-}
-export const PAGE = { w: W, h: H };
-
-/** Draws the schedule, asking for a new pen at the start of every page. */
-export function drawPages(s: Schedule, h24: boolean, newPage: () => Pen) {
-  const clip = (str: string, max: number) => { const c = [...str]; return c.length > max ? c.slice(0, max - 1).join("") + "…" : str; };
-  const blocks = [...s.blocks].sort((a, b) => a.start - b.start);
-  const perPage = 18;
-  const count = Math.max(1, Math.ceil(blocks.length / perPage));
-  const row = Math.min(46, 610 / Math.max(1, Math.min(blocks.length, perPage)));
-  for (let p = 0; p < count; p++) {
-    const { color, rect, text } = newPage();
-    color("#16182B");
-    text(48, 78, 28, clip(s.name, 34), true, W - 96);
-    if (blocks.length) {
-      text(48, 102, 13, `${formatTime(blocks[0].start, h24)} – ${formatTime(Math.max(...blocks.map((b) => b.end)), h24)}` +
-        `   •   ${blocks.length} ${blocks.length === 1 ? "event" : "events"}${count > 1 ? `   •   page ${p + 1} of ${count}` : ""}`);
-    }
-    blocks.slice(p * perPage, (p + 1) * perPage).forEach((b, i) => {
-      const y = 126 + i * row;
-      color(b.color);
-      rect(48, y, 10, row - 5);
-      color("#F2F3F7");
-      rect(58, y, W - 106, row - 5);
-      color("#16182B");
-      const mid = y + (row - 5) / 2 + 5;
-      text(72, mid, 14, clip(b.name, 32), true, 250);
-      text(330, mid, 13, `${formatTime(b.start, h24)} – ${formatTime(b.end, h24)}`);
-      text(490, mid, 13, formatDuration(b.end - b.start));
-    });
-    color("#5A5F73");
-    text(48, H - 34, 10, "Made with iSchedulEDU  •  ischeduledu.app");
-  }
-}
-
-export function toPdf(s: Schedule, h24: boolean): Uint8Array {
-  const pages: string[][] = [];
-  drawPages(s, h24, () => {
-    const ops: string[] = [];
-    pages.push(ops);
+export function toPdf(s: Schedule, h24: boolean, link: string, fonts: Fonts): Uint8Array {
+  const pages: { ops: string[]; links: Link[] }[] = [];
+  drawSheet(s, h24, link, () => {
+    // Turned over, so that down the page is positive. Letters are turned back one by one.
+    const ops = [`1 0 0 -1 0 ${PAGE.h} cm 1 J 1 j`];
+    const links: Link[] = [];
+    pages.push({ ops, links });
+    const rgb = (hex: string) => [1, 3, 5].map((i) => +(parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(" ");
+    const path = (d: string) => d.replace(/([MLCZ])([^MLCZ]*)/g, (_, c: string, v: string) => (c === "Z" ? "h " : `${v.trim()} ${c.toLowerCase()} `));
     return {
-      color: (hex) => ops.push([0, 1, 2].map((i) => (parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255).toFixed(3)).join(" ") + " rg"),
-      rect: (x, y, w, h) => ops.push(`${x} ${(H - y - h).toFixed(1)} ${w} ${h} re f`),
-      text: (x, y, size, str, bold) => ops.push(`BT /${bold ? "B" : "R"} ${size} Tf ${x} ${(H - y).toFixed(1)} Td (${encode(str)}) Tj ET`),
+      shape: (d, { fill, stroke, width = 1 }: Look) => ops.push(`${fill ? `${rgb(fill)} rg ` : ""}${stroke ? `${rgb(stroke)} RG ${+width.toFixed(2)} w ` : ""}${path(d)}${fill && stroke ? "B" : fill ? "f" : "S"}`),
+      inside: (d, draw) => { ops.push(`q ${path(d)}W n`); draw(); ops.push("Q"); },
+      text: (x, y, size, str, bold, color = "#000000") => ops.push(`BT ${rgb(color)} rg /${bold ? "B" : "R"} ${+size.toFixed(2)} Tf 1 0 0 -1 ${+x.toFixed(2)} ${+y.toFixed(2)} Tm ${quote(str)} Tj ET`),
+      link: (x, y, w, h, url) => links.push({ x, y, w, h, url }),
     };
   });
-  return assemble(pages.map((ops) => ops.join("\n")), "/Font << /R 3 0 R /B 4 0 R >>", [
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+  const font = (name: string, widths: number[], file: number, heavy: boolean) => [
+    `<< /Type /Font /Subtype /TrueType /BaseFont /${name} /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 255 /Widths [${widths.join(" ")}] /FontDescriptor ${file} 0 R >>`,
+    `<< /Type /FontDescriptor /FontName /${name} /Flags 32 /FontBBox [-120 -378 1023 1062] /ItalicAngle 0 /Ascent 883 /Descent -383 /CapHeight 700 /StemV ${heavy ? 160 : 90} /FontFile2 ${file + 1} 0 R >>`,
+  ];
+  return assemble(s.name, pages.map((p) => ({ content: p.ops.join("\n"), links: p.links })), "/Font << /R 4 0 R /B 7 0 R >>", [
+    ...font("ISCHED+Overpass-Medium", BODY, 5, false), packed(`/Length1 ${fonts.body.length}`, fonts.body),
+    ...font("ISCHEE+Overpass-Black", BOLD, 8, true), packed(`/Length1 ${fonts.bold.length}`, fonts.bold),
   ]);
 }
 
 /** A PDF of ready-drawn pages: JPEG files, one character per byte. */
-export function picturesToPdf(jpegs: string[], width: number, height: number): Uint8Array {
+export function picturesToPdf(name: string, pages: { jpeg: string; links: Link[] }[], width: number, height: number): Uint8Array {
   return assemble(
-    jpegs.map((_, i) => `q ${W} 0 0 ${H} 0 0 cm /P${i} Do Q`),
-    `/XObject << ${jpegs.map((_, i) => `/P${i} ${3 + i} 0 R`).join(" ")} >>`,
-    jpegs.map((j) => `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n${j}\nendstream`),
+    name,
+    pages.map(({ links }, i) => ({ content: `q ${PAGE.w} 0 0 ${PAGE.h} 0 0 cm /P${i} Do Q`, links })),
+    `/XObject << ${pages.map((_, i) => `/P${i} ${4 + i} 0 R`).join(" ")} >>`,
+    pages.map(({ jpeg }) => `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n${jpeg}\nendstream`),
   );
 }
 
-/** Numbers the parts of the file: the catalog, the page list, whatever the pages share, then the pages. */
-function assemble(pages: string[], resources: string, shared: string[]): Uint8Array {
-  const first = 3 + shared.length;
-  const objs: string[] = [
-    "<< /Type /Catalog /Pages 2 0 R >>",
+/** Numbers the parts of the file: the catalog, the page list, the title, whatever the pages share, then the pages. */
+function assemble(title: string, pages: { content: string; links: Link[] }[], resources: string, shared: string[]): Uint8Array {
+  const first = 4 + shared.length;
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> >>",
     `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${first + i * 2} 0 R`).join(" ")}] >>`,
+    `<< /Title ${unicode(title)} /Creator (iSchedulEDU) >>`,
     ...shared,
   ];
-  pages.forEach((p, i) => objs.push(
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << ${resources} >> /Contents ${first + 1 + i * 2} 0 R >>`,
-    `<< /Length ${p.length} >>\nstream\n${p}\nendstream`,
+  pages.forEach(({ content, links }, i) => objs.push(
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE.w} ${PAGE.h}] /Resources << ${resources} >> /Contents ${first + 1 + i * 2} 0 R /Annots [${links.map((l) =>
+      `<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [${l.x} ${PAGE.h - l.y - l.h} ${l.x + l.w} ${PAGE.h - l.y}] /A << /S /URI /URI ${quote(l.url)} >> >>`).join(" ")}] >>`,
+    packed("", binary(content)),
   ));
-  let out = "%PDF-1.4\n";
-  const at = objs.map((o, i) => {
+  let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+  const starts = objs.map((o, i) => {
     const pos = out.length;
     out += `${i + 1} 0 obj\n${o}\nendobj\n`;
     return pos;
   });
   const xref = out.length;
-  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + at.map((n) => `${String(n).padStart(10, "0")} 00000 n \n`).join("") +
-    `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-  return Uint8Array.from(out, (c) => c.charCodeAt(0));
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + starts.map((v) => `${String(v).padStart(10, "0")} 00000 n \n`).join("") +
+    `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return binary(out);
 }
