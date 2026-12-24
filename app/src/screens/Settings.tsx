@@ -90,7 +90,7 @@ export function Settings() {
           </Field>
           {s.sound !== "none" && (
             <Field group label="Volume"><span className="volume"><input type="range" min={0.1} max={1} step={0.1} value={s.volume} aria-label="Volume" aria-valuetext={`${Math.round(s.volume * 100)}%`}
-              onChange={(e) => { set({ volume: +e.target.value }); previewVolume(s.sound, +e.target.value); }} onTouchEnd={(e) => previewVolume(s.sound, +e.currentTarget.value)} /><output>{Math.round(s.volume * 100)}%</output><button className="btn small" onClick={() => void playSound(s.sound, s.volume)}>Test</button></span></Field>
+              onChange={(e) => { set({ volume: +e.target.value }); previewVolume(s.sound, +e.target.value); }} onTouchEnd={(e) => previewVolume(s.sound, +e.currentTarget.value, true)} /><output>{Math.round(s.volume * 100)}%</output><button className="btn small" onClick={() => void playSound(s.sound, s.volume).then((ok) => ok || toast("This device didn't let the sound play. Tap Test again."))}>Test</button></span></Field>
           )}
           <Switch label="Keep ringing until I stop it" note="Up to a minute. Otherwise it rings once." on={s.insist} onChange={(insist) => set({ insist })} />
           <Field label="Warn me before a class ends">
