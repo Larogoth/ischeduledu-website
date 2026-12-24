@@ -123,7 +123,7 @@ export const dismissToast = (id: number) => { toasts = toasts.filter((t) => t.id
 const dropUndo = () => { toasts = toasts.filter((t) => t.sticky); emit(); };
 export function toast(text: string, action?: Toast["action"], sticky = false, ms = action ? 8000 : 4000) {
   const id = nextId++;
-  toasts = [...toasts.filter((t) => t.sticky).slice(-1), { id, text, action, sticky }];
+  toasts = [...toasts.filter((t) => t.sticky && t.text !== text).slice(-1), { id, text, action, sticky }];
   emit();
   if (!sticky) setTimeout(() => dismissToast(id), ms);
 }

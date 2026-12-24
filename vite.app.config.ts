@@ -22,8 +22,12 @@ function serviceWorker(): Plugin {
         const path = `/app/${relative(outDir, f).replace(/\\/g, "/")}`;
         return path === "/app/index.html" ? "/app/" : path;
       });
+      const version = hash.digest("hex").slice(0, 12);
+      // The page carries its own version, so it can tell when it's an old copy.
+      const page = join(outDir, "index.html");
+      writeFileSync(page, readFileSync(page, "utf8").replace("__VERSION__", version));
       writeFileSync(join(outDir, "sw.js"),
-        template.replace("__VERSION__", hash.digest("hex").slice(0, 12)).replace("__FILES__", JSON.stringify(files)));
+        template.replace("__VERSION__", version).replace("__FILES__", JSON.stringify(files)));
     },
   };
 }
