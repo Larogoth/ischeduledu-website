@@ -4,7 +4,7 @@ import { addDays, isoOf } from "../engine/time";
 import type { Settings as S } from "../engine/types";
 import { checkForUpdate, install, isApple, isInstalled, useInstaller } from "../pwa";
 import { pushKey, pushOn, pushSupported, turnPushOff, turnPushOn } from "../push";
-import { playSound } from "../ring";
+import { playSound, previewVolume } from "../ring";
 import { cleanData, emptyData } from "../engine/defaults";
 import { getData, replaceAll, toast, update, useData, useDemo } from "../store";
 import { Coffee, Choice, Field, Icon, Switch, plural } from "../ui/bits";
@@ -89,7 +89,8 @@ export function Settings() {
             <Choice label="Sound" value={s.sound} onChange={(sound) => { set({ sound }); void playSound(sound, s.volume); }} options={[["ding", "Ding"], ["bell", "School bell"], ["chime", "Chimes"], ["none", "Silent"]]} />
           </Field>
           {s.sound !== "none" && (
-            <Field group label="Volume"><span className="volume"><input type="range" min={0.1} max={1} step={0.1} value={s.volume} aria-label="Volume" onChange={(e) => set({ volume: +e.target.value })} /><button className="btn small" onClick={() => void playSound(s.sound, s.volume)}>Test</button></span></Field>
+            <Field group label="Volume"><span className="volume"><input type="range" min={0.1} max={1} step={0.1} value={s.volume} aria-label="Volume" aria-valuetext={`${Math.round(s.volume * 100)}%`}
+              onChange={(e) => { set({ volume: +e.target.value }); previewVolume(s.sound, +e.target.value); }} onTouchEnd={(e) => previewVolume(s.sound, +e.currentTarget.value)} /><output>{Math.round(s.volume * 100)}%</output><button className="btn small" onClick={() => void playSound(s.sound, s.volume)}>Test</button></span></Field>
           )}
           <Switch label="Keep ringing until I stop it" note="Up to a minute. Otherwise it rings once." on={s.insist} onChange={(insist) => set({ insist })} />
           <Field label="Warn me before a class ends">
