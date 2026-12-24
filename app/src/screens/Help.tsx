@@ -8,7 +8,7 @@ const GUIDES: [string, string, string[]][] = [
 ];
 const FAQ: [string, string][] = [
   ["Will bells ring if my phone is locked?", "Not from a web page by itself. In Settings you can put bells in your phone's calendar, which rings when locked."],
-  ["Why didn't I hear a bell?", "Browsers stay silent until you've tapped the page once after opening it. Also check the device volume, the bell icon on that class, and the bell for that weekday in Calendar."],
+  ["Why didn't I hear a bell?", "Browsers stay silent until you've tapped the page once after opening it. Also check the device volume, silent mode on an iPhone or iPad, the bell icon on that class, and the bell for that weekday in Calendar."],
   ["Does it work without internet?", "Yes. After the first visit everything runs on your device. Updates arrive the next time you're online."],
   ["How do I move schedules from the iPhone app?", "In the iPhone app, open a schedule and share it as a code or link. Open it here with Import. Do this once for each schedule, and don't delete the iPhone app until you're done: it's no longer in the App Store."],
   ["How do I use it on another device?", "Save a backup in Settings and restore it on the other device, or share single schedules by code or link."],
