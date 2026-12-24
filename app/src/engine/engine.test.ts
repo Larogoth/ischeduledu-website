@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as pako from "pako";
 import { bellsFor, upcomingBells } from "./bells";
 import { cleanData, emptyData, sampleData } from "./defaults";
-import { buildDay, refit, usualGap } from "./generate";
+import { buildDay, refit, splits, usualGap } from "./generate";
 import { toCalendar } from "./ics";
 import { columns, elasticScale } from "./layout";
 import { picturesToPdf, toPdf } from "./pdf";
@@ -67,6 +67,13 @@ describe("building a day (bugs found in the iPhone generator)", () => {
       if (!split) expect(made.length).toBe(n);
     }
   });
+  it("says which class is split, and around what", () => {
+    const day = { start: t("07:45"), end: t("14:30"), classes: cls(6), passing: 0, fixed: [{ name: "Lunch", start: t("11:30"), end: t("12:00") }] };
+    expect(splits(buildDay({ ...day, split: true }).blocks)).toEqual(["Period 4 is split around Lunch: 36 min before, 26 min after."]);
+    expect(splits(buildDay({ ...day, split: false }).blocks)).toEqual([]);
+    const two = buildDay({ ...day, classes: cls(1), split: true, fixed: [...day.fixed, { name: "Recess", start: t("13:00"), end: t("13:15") }] });
+    expect(splits(two.blocks)).toEqual(["Period 1 is split around Lunch and Recess: 225 min, then 60 min, then 75 min."]);
+  });
   it("adds passing time between classes", () => {
     const r = buildDay({ start: 480, end: 480 + 4 * 50 + 3 * 5, classes: cls(4), fixed: [], passing: 5, split: true });
     expect(r.lengths).toEqual([50, 50, 50, 50]);
@@ -94,7 +101,7 @@ describe("changing today", () => {
     const r = buildDay({ start: t("08:00"), end: t("12:00"), classes: cls(1), passing: 0, split: false,
       fixed: [{ name: "Assembly", start: t("08:30"), end: t("09:00") }] });
     expect(r.lengths).toEqual([180]);
-    expect(r.notes).toEqual(["8:00 – 8:30 AM is empty. Let classes split to use it."]);
+    expect(r.notes).toEqual(["8:00 – 8:30 AM is empty. Splitting a class would use it."]);
   });
   it("keeps proportions, so a short homeroom stays short", () => {
     const d = [blk("Homeroom", "08:00", "08:10"), blk("Math", "08:10", "09:10"), blk("Art", "09:10", "10:10")];

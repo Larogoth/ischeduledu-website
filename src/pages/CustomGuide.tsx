@@ -11,7 +11,7 @@ export default function CustomGuide() {
         <li><b>Go to Schedules, press New schedule, then Make equal classes.</b></li>
         <li><b>Enter when school starts and ends,</b> and how many classes you have.</li>
         <li><b>Under Set times, fix lunch and anything else that can't move.</b> Homeroom, recess and dismissal are one tap each.</li>
-        <li><b>Decide whether a class may split around lunch.</b> With it on, every class gets the same minutes. With it off, classes stay whole and may differ a little.</li>
+        <li><b>Choose whether to keep Equal minutes for every class.</b> With it on, a class may split around lunch. With it off, classes stay in one piece and some may be longer than others.</li>
         <li><b>Name your classes</b> and tap a square to change its color.</li>
         <li><b>Name the schedule, choose its weekdays and save.</b></li>
       </ol>
