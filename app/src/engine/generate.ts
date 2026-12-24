@@ -217,7 +217,7 @@ export function buildDay(input: BuildInput): BuildResult {
     if (!split) {
       for (const g of open) {
         if (g.end - g.start >= 10 && !pieces.some((p) => p.start < g.end && g.start < p.end)) {
-          notes.push(`${formatRange(g.start, g.end)} is empty. Let classes split to use it.`);
+          notes.push(`${formatRange(g.start, g.end)} is empty. Splitting a class would use it.`);
         }
       }
     }
@@ -233,6 +233,21 @@ export function buildDay(input: BuildInput): BuildResult {
   }
   blocks.sort((a, b) => a.start - b.start || a.end - b.end);
   return { blocks, errors: [], notes, lengths };
+}
+
+/** Which classes were cut in two, and around what. */
+export function splits(blocks: Block[]): string[] {
+  const sets = blocks.filter((b) => b.pinned);
+  const runs: Block[][] = [];
+  for (const b of blocks.filter((x) => !x.pinned)) {
+    const run = runs[runs.length - 1];
+    if (run && b.name === `${run[0].name} (continued)`) run.push(b); else runs.push([b]);
+  }
+  return runs.filter((r) => r.length > 1).map((r) => {
+    const mins = r.map((b) => `${b.end - b.start} min`);
+    const around = sets.filter((s) => s.start >= r[0].end && s.end <= r[r.length - 1].start).map((s) => s.name);
+    return `${r[0].name} is split around ${around.join(" and ")}: ${mins.length === 2 ? `${mins[0]} before, ${mins[1]} after` : mins.join(", then ")}.`;
+  });
 }
 
 const STAYS = /\b(lunch|recess|brunch|breakfast|nutrition|assembly|dismissal|drill|break|elective|specials?)\b/i;

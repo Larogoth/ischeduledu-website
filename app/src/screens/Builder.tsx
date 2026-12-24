@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { buildDay, type FixedEvent } from "../engine/generate";
+import { buildDay, type FixedEvent, splits } from "../engine/generate";
 import { PALETTE, uid } from "../engine/types";
 import { go, guardLeaving } from "../router";
 import { saveSchedule, toast, uniqueName, update, useData } from "../store";
@@ -91,7 +91,7 @@ export function Builder() {
               ))}
               <button className="chip" onClick={() => { const s = Math.min(start + 120, 1409); setFixed([...fixed, { id: uid(), name: "", start: s, end: s + 30, color: "#C3C8D4" }]); }}><Icon name="plus" size={16} />Something else</button>
             </div>
-            <Switch label="Let a class split around these" note={split ? "Every class gets the same minutes." : "Classes stay whole, so lengths can differ."} on={split} onChange={setSplit} />
+            <Switch label="Equal minutes for every class" note={split ? ["On, so a class may stop for a set time and start again after it.", ...splits(result.blocks)].join(" ") : "Off, so classes stay in one piece and some may be longer than others."} on={split} onChange={setSplit} />
           </section>
           {count > 0 && (
             <section className="card stack">
