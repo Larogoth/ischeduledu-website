@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { hostOf, mainOf } from "../engine/duty";
 import { columns, elasticScale } from "../engine/layout";
 import { formatDuration, formatRange, formatTime } from "../engine/time";
 import type { Block, ISODate, Minutes } from "../engine/types";
@@ -53,13 +54,15 @@ export function Timeline({ lanes, compact = false, scrollToNow = false }: { lane
           {lanes.map((l) => (
             <ol key={l.iso} className={`tl-lane${l.off !== undefined ? " off" : ""}`}>
               {l.off !== undefined && <li className="tl-off">{l.off}</li>}
-              {columns(l.blocks).map(({ block: b, col, cols }) => {
+              {[...columns(mainOf(l.blocks)).map((p) => ({ ...p, duty: false })), ...columns(l.blocks.filter((b) => hostOf(b, l.blocks))).map((p) => ({ ...p, duty: true }))].map(({ block: b, col, cols, duty }) => {
                 const top = scale.y(b.start);
                 const height = scale.y(b.end) - top;
+                // A duty sits on the right half of its class. Where, exactly, is in the stylesheet.
+                const place: object = duty ? { "--col": col, "--cols": cols, top: top + 5, height: height - 12 } : { top, height: height - 2, left: `${(col / cols) * 100}%`, width: `calc(${100 / cols}% - 3px)` };
                 const state = l.now === undefined ? "" : l.now >= b.end ? " past" : l.now >= b.start ? " live" : "";
                 return (
-                  <li key={b.id} className={`tl-block${state}${slim(b) ? " slim" : ""}`}
-                    style={{ ...paper(b.color), "--paper": b.color, top, height: height - 2, left: `${(col / cols) * 100}%`, width: `calc(${100 / cols}% - 3px)` } as React.CSSProperties}
+                  <li key={b.id} className={`tl-block${state}${slim(b) ? " slim" : ""}${duty ? " duty" : l.blocks.some((d) => hostOf(d, l.blocks) === b) ? " host" : ""}`}
+                    style={{ ...paper(b.color), "--paper": b.color, ...place } as React.CSSProperties}
                     title={`${b.name}, ${formatRange(b.start, b.end, clock24)}`}>
                     <b>{b.name}</b>
                     <span>{compact ? `${formatTime(b.start, clock24, false)} – ${formatTime(b.end, clock24, false)}` : formatRange(b.start, b.end, clock24)}</span>

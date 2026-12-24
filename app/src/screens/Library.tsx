@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { byStart } from "../engine/resolve";
+import { flushSync } from "react-dom";
+import { hasMine, inOrder, roleOf, studentCopy } from "../engine/duty";
 import { formatDuration, formatRange } from "../engine/time";
 import { LETTERS, uid, type Data, type Schedule } from "../engine/types";
 import { go } from "../router";
 import { deleteSchedule, saveSchedule, toast, update, updateWithUndo, useData } from "../store";
-import { Icon, Strip, hoursOf, plural } from "../ui/bits";
+import { Icon, Strip, countOf, hoursOf } from "../ui/bits";
 import { Sheet } from "../ui/dialogs";
 import { canPrint } from "../pwa";
 import { PrintSheet } from "../ui/PrintSheet";
@@ -58,7 +59,7 @@ export function Library({ startNew = false }: { startNew?: boolean }) {
             <a className="card" href={`#/schedules/${s.id}`}>
               <h2>{s.name}</h2>
               <Strip blocks={s.blocks} />
-              <p>{hoursOf(s, data.settings.clock24)}<span className="dim">{plural(s.blocks.length, "class", "classes")}</span></p>
+              <p>{hoursOf(s, data.settings.clock24)}<span className="dim">{countOf(s.blocks)}</span></p>
               {hits.length > 0 ? <p className="dim">Has {hits.map((b) => b.name).join(", ")}</p> : <p className={usedOn(data, s.id) ? "used" : "dim"}>{usedOn(data, s.id) || "Not on the calendar"}</p>}
             </a>
           </li>
@@ -75,7 +76,16 @@ export function SchedulePage({ s }: { s: Schedule }) {
   const data = useData();
   const [sharing, setSharing] = useState(false);
   const h24 = data.settings.clock24;
-  const link = useMemo(() => shareLink(s), [s]);
+  const forClass = useMemo(() => studentCopy(s), [s]);
+  const mine = hasMine(s.blocks);
+  const [printed, setPrinted] = useState<"mine" | "class">("mine");
+  // Whoever scans a page on the wall sees the day without the teacher's own duties.
+  const link = useMemo(() => shareLink(forClass), [forClass]);
+  const print = (which: typeof printed) => {
+    if (!canPrint()) return void sharePdf(which === "mine" ? s : forClass, h24);
+    flushSync(() => setPrinted(which));
+    window.print();
+  };
   useSheetFonts();
   const toggleDay = (i: number) => {
     const old = data.week[i].plan;
@@ -89,12 +99,12 @@ export function SchedulePage({ s }: { s: Schedule }) {
     toast(`Made ${c.name}`);
     go(`/schedules/${c.id}`);
   };
-  const blocks = [...s.blocks].sort(byStart);
+  const blocks = inOrder(s.blocks);
   return (
     <main className="page printable">
       <a className="back" href="#/schedules"><Icon name="left" size={18} />Schedules</a>
       <header className="page-head">
-        <div><h1>{s.name}</h1><p>{hoursOf(s, h24)}{blocks.length > 0 && <>, {plural(blocks.length, "class", "classes")}</>}</p></div>
+        <div><h1>{s.name}</h1><p>{hoursOf(s, h24)}{blocks.length > 0 && <>, {countOf(blocks)}</>}</p></div>
         <div className="head-tools">
           <a className="btn primary" href={`#/schedules/${s.id}/edit`}><Icon name="pencil" />Edit</a>
           <button className="btn" onClick={() => setSharing(true)} disabled={!blocks.length}><Icon name="share" />Share</button>
@@ -104,10 +114,10 @@ export function SchedulePage({ s }: { s: Schedule }) {
       <div className="sched-grid">
         <ol className="rows card flush">
           {blocks.map((b) => (
-            <li key={b.id}>
+            <li key={b.id} className={roleOf(b, blocks) === "class" ? undefined : "duty"}>
               <i className="bar" style={{ background: b.color }} />
               <b>{b.name}</b>
-              <span className="when">{formatRange(b.start, b.end, h24)}</span>
+              <span className="when">{formatRange(b.start, b.end, h24)}{roleOf(b, blocks) !== "class" && <em>{roleOf(b, blocks) === "me" ? "Duty, just for you" : "Duty, shown to everyone"}</em>}</span>
               <span className="dim">{formatDuration(b.end - b.start)}</span>
               <button className="icon-btn no-print" role="switch" aria-checked={b.alert} aria-label={`Bell for ${b.name}`} title={b.alert ? "Bell on" : "Bell off"}
                 onClick={() => update((d) => ({ schedules: d.schedules.map((x) => (x.id === s.id ? { ...x, blocks: x.blocks.map((y) => (y.id === b.id ? { ...y, alert: !y.alert } : y)) } : x)) }))}>
@@ -133,7 +143,8 @@ export function SchedulePage({ s }: { s: Schedule }) {
             <p className="dim">For A/B days and days off, use the <a href="#/calendar">calendar</a>.</p>
           </section>
           <section className="card actions">
-            <button className="btn plain" onClick={() => canPrint() ? window.print() : void sharePdf(s, h24)}><Icon name="print" />Print</button>
+            <button className="btn plain" onClick={() => print("mine")}><Icon name="print" />{mine ? "Print my copy" : "Print"}</button>
+            {mine && <button className="btn plain" onClick={() => print("class")}><Icon name="print" />Print student copy</button>}
             <button className="btn plain" onClick={copy}><Icon name="copy" />Duplicate</button>
             <button className="btn plain warn" onClick={() => { deleteSchedule(s.id); go("/schedules"); }}><Icon name="trash" />Delete</button>
             {!canPrint() && <p className="dim">Print opens a menu. Scroll down in it and tap <b>Print</b>.</p>}
@@ -141,7 +152,7 @@ export function SchedulePage({ s }: { s: Schedule }) {
         </div>
       </div>
       {sharing && <ShareSheet s={s} onClose={() => setSharing(false)} />}
-      <PrintSheet s={s} h24={h24} link={link} />
+      <PrintSheet s={printed === "mine" ? s : forClass} h24={h24} link={link} />
     </main>
   );
 }

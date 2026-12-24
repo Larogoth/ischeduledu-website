@@ -1,4 +1,5 @@
-import { planFor, rotationLetters, type DayPlan } from "./resolve";
+import { isDuty } from "./duty";
+import { planFor, rotationLetters, startsInside, studentPlan, type DayPlan } from "./resolve";
 import { addDays, formatDuration, formatTime, instant } from "./time";
 import type { Data, ISODate, Minutes, Settings } from "./types";
 
@@ -28,12 +29,14 @@ export function bellsFor(plan: DayPlan, s: Settings): Bell[] {
   return [...out.values()]
     .map(({ names, ...b }) => {
       const who = names.join(" and ");
-      const next = plan.blocks.find((x) => x.start >= b.at && !names.includes(x.name));
+      const next = plan.blocks.find((x) => x.start >= b.at && !names.includes(x.name) && !startsInside(x, plan.blocks));
+      const still = plan.blocks.find((x) => x.start < b.at && x.end > b.at && !names.includes(x.name) && !isDuty(x, plan.blocks));
       const title =
         b.kind === "end" ? `${who} ${names.length > 1 ? "have" : "has"} ended`
         : b.kind === "warn" ? `${formatDuration(s.warn)} left in ${who}`
         : `${who} is starting`;
       const body = b.kind === "start" ? plan.title
+        : still ? `${still.name} is still on, until ${formatTime(still.end, s.clock24)}`
         : next ? `Next: ${next.name} at ${formatTime(next.start, s.clock24)}` : "That's the end of the day.";
       return { ...b, title, body };
     })
@@ -45,12 +48,13 @@ export interface TimedBell extends Bell {
   time: number; // epoch ms
 }
 
-export function upcomingBells(data: Data, from: ISODate, days: number, after: number): TimedBell[] {
+export function upcomingBells(data: Data, from: ISODate, days: number, after: number, students = false): TimedBell[] {
   const letters = rotationLetters(data.rotation, data.daysOff);
   const out: TimedBell[] = [];
   for (let i = 0; i < days; i++) {
     const iso = addDays(from, i);
-    for (const b of bellsFor(planFor(data, iso, letters), data.settings)) {
+    const plan = planFor(data, iso, letters);
+    for (const b of bellsFor(students ? studentPlan(plan) : plan, data.settings)) {
       const time = instant(iso, b.at).getTime();
       if (time > after) out.push({ ...b, iso, time });
     }

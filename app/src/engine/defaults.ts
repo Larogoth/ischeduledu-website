@@ -32,6 +32,7 @@ export function cleanData(raw: unknown): Data {
       id: String(b.id ?? `b${i}`), name: String(b.name ?? "Class").slice(0, 80), start: b.start as number, end: b.end as number,
       color: /^#[0-9a-f]{6}$/i.test(b.color) ? (b.color as string) : "#5BB8FF", alert: b.alert !== false,
       ...(typeof b.pinned === "boolean" ? { pinned: b.pinned as boolean } : {}),
+      ...(["me", "all", "no"].includes(b.duty) ? { duty: b.duty as "me" | "all" | "no" } : {}),
     }] : [];
   };
   const blocks = (list: unknown) => (Array.isArray(list) ? list.flatMap(block) : []);

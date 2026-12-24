@@ -1,7 +1,8 @@
 import { BODY, BOLD } from "../fonts/widths";
 import { APPLE, CENTER, hand, slicePath } from "../ui/apple";
+import { columns } from "./layout";
 import { qrRuns } from "./qr";
-import { byStart } from "./resolve";
+import { hostOf, inOrder } from "./duty";
 import { formatDuration, formatTime } from "./time";
 import type { Block, Schedule } from "./types";
 
@@ -126,10 +127,10 @@ export function fit(str: string, width: number, big: number, small: number, line
 }
 
 /** Longer classes get taller rows, but nothing gets too short to read. */
-export function rowHeights(lengths: number[], room: number): number[] {
-  const min = Math.min(44, room / lengths.length);
+export function rowHeights(lengths: number[], room: number, extra: number[] = lengths.map(() => 0)): number[] {
+  const min = Math.min(44, (room - extra.reduce((a, b) => a + b, 0)) / lengths.length);
   const max = 104;
-  const tall = (k: number) => lengths.map((l) => Math.min(max, Math.max(min, l * k)));
+  const tall = (k: number) => lengths.map((l, i) => Math.min(max, Math.max(min + extra[i], l * k)));
   let lo = 0, hi = 60;
   for (let i = 0; i < 40; i++) {
     const k = (lo + hi) / 2;
@@ -138,12 +139,17 @@ export function rowHeights(lengths: number[], room: number): number[] {
   return tall(lo);
 }
 
-const STRIP = 140, AXIS = 70, LEFT = 160, NAME = 268, RIGHT = 580, TOP = 136, FOOT = 634, PER_PAGE = 15;
+const STRIP = 140, AXIS = 70, LEFT = 160, NAME = 268, RIGHT = 580, TOP = 136, FOOT = 634, PER_PAGE = 15, DUTY = 15;
 
 /** Draws the schedule, asking for a new pen at the start of every page. */
 export function drawSheet(s: Schedule, h24: boolean, link: string, newPage: () => Pen) {
-  const all = [...s.blocks].sort(byStart);
-  const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+  const during = new Map<Block, Block[]>();
+  const all: Block[] = [];
+  for (const b of inOrder(s.blocks)) {
+    const host = hostOf(b, s.blocks);
+    if (host) during.set(host, [...(during.get(host) ?? []), b]); else all.push(b);
+  }
+  const pages = Math.max(1, Math.ceil((all.length + (s.blocks.length - all.length) * 0.45) / PER_PAGE));
   const per = Math.ceil(all.length / pages);
   const code = qrRuns(link);
   const time = (m: number) => { const [clockText, half = ""] = formatTime(m, h24).split(" "); return { clockText, half }; };
@@ -164,12 +170,22 @@ export function drawSheet(s: Schedule, h24: boolean, link: string, newPage: () =
     }
 
     // The day itself
-    const heights = blocks.length ? rowHeights(blocks.map((b) => b.end - b.start), FOOT - TOP) : [];
+    const heights = blocks.length ? rowHeights(blocks.map((b) => b.end - b.start), FOOT - TOP, blocks.map((b) => (during.get(b)?.length ?? 0) * DUTY)) : [];
     let y = TOP;
     blocks.forEach((b, i) => {
       const h = heights[i];
       const mid = y + h / 2;
       pen.shape(box(0, y + (i ? 1.5 : 0), STRIP, h - (i ? 1.5 : 0) - 1.5), { fill: b.color });
+      const duties = during.get(b) ?? [];
+      const strip = columns(duties);
+      for (const { block: d, col, cols } of strip) {
+        // A tab on the color block, as far down as the duty is into the class.
+        const k = (h - 3) / (b.end - b.start), w = 30 / cols;
+        const tall = Math.max(4, (Math.min(d.end, b.end) - Math.max(d.start, b.start)) * k);
+        const from = Math.min(y + 1.5 + Math.max(0, d.start - b.start) * k, y + h - 1.5 - tall);
+        pen.shape(box(STRIP - 31.5 + col * w, from - 1.5, w + 1.5, tall + 3), { fill: "#FFFFFF" });
+        pen.shape(box(STRIP - 30 + col * w, from, w - (col < cols - 1 ? 1.5 : 0), tall), { fill: d.color });
+      }
       clock(pen, AXIS, mid, Math.min(31, h / 2 - 5), b);
       const big = Math.min(25, Math.max(15, h * 0.42)), small = Math.min(12.5, Math.max(9.5, h * 0.24));
       const { clockText, half } = time(b.start);
@@ -178,9 +194,18 @@ export function drawSheet(s: Schedule, h24: boolean, link: string, newPage: () =
       if (half) pen.text(LEFT + measure(clockText, big, true) + 3, base, small, half, true, INK);
       pen.text(LEFT, base + small * 1.28, small, `to ${formatTime(b.end, h24)}`, false, DIM);
       const long = formatDuration(b.end - b.start);
-      const name = fit(b.name, RIGHT - NAME - measure(long, 13) - 14, Math.min(26, Math.max(15, h * 0.44)), 15, h >= 42 ? 2 : 1);
-      name.lines.forEach((l, j) => pen.text(NAME, mid + name.size * 0.35 + (j - (name.lines.length - 1) / 2) * name.size * 1.12, name.size, l, true, INK));
-      right(mid + 4.5, 13, long, DIM);
+      const name = fit(b.name, RIGHT - NAME - measure(long, 13) - 14, Math.min(26, Math.max(15, (h - duties.length * DUTY) * 0.44)), 15, h - duties.length * DUTY >= 42 ? 2 : 1);
+      const up = mid - (duties.length * DUTY) / 2;
+      name.lines.forEach((l, j) => pen.text(NAME, up + name.size * 0.35 + (j - (name.lines.length - 1) / 2) * name.size * 1.12, name.size, l, true, INK));
+      right(up + 4.5, 13, long, DIM);
+      duties.forEach((d, j) => {
+        const line = up + (name.lines.length * name.size * 1.12) / 2 + 11 + j * DUTY;
+        const when = `${formatTime(d.start, h24)} to ${formatTime(d.end, h24)}`;
+        const [what] = fit(d.name, RIGHT - NAME - 24 - measure(when, 12), 12.5, 12.5, 1).lines;
+        pen.shape(circle(NAME + 5, line - 4, 5), { fill: d.color, stroke: INK, width: 0.8 });
+        pen.text(NAME + 16, line, 12.5, what, true, INK);
+        pen.text(NAME + 22 + measure(what, 12.5, true), line, 12, when, false, DIM);
+      });
       y += h;
       if (i < blocks.length - 1 || y < FOOT - 1) pen.shape(`M${LEFT} ${n(y)}L${RIGHT} ${n(y)}`, { stroke: LINE, width: 0.75 });
     });

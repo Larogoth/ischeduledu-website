@@ -6,6 +6,9 @@ const at = (deg: number, r: number) => {
   return `${(200 + r * Math.sin(a)).toFixed(2)} ${(200 - r * Math.cos(a)).toFixed(2)}`;
 };
 
+const ring = (a: number, b: number) =>
+  b - a > 359 ? `M${at(0, 169)}A169 169 0 1 1 ${at(180, 169)}A169 169 0 1 1 ${at(0, 169)}` : `M${at(a, 169)}A169 169 0 ${b - a > 180 ? 1 : 0} 1 ${at(b, 169)}`;
+
 const Face = memo(function Face({ numbers }: { numbers: boolean }) {
   return (
     <>
@@ -24,7 +27,9 @@ const Face = memo(function Face({ numbers }: { numbers: boolean }) {
  * A classroom wall clock dressed as the logo. The coloured slice runs from the minute hand to the
  * minute the class ends, so students can see how long is left without reading a number.
  */
-export function AppleClock({ now, until, color, numbers = true, seconds = true }: {
+export function AppleClock({ now, until, color, numbers = true, seconds = true, duty }: {
+  /** Something shorter going on during the class: a band around the rim until it ends. */
+  duty?: { end: number; color: string };
   now: Date; until: number | null; color: string; numbers?: boolean; seconds?: boolean;
 }) {
   const s = now.getSeconds();
@@ -33,6 +38,7 @@ export function AppleClock({ now, until, color, numbers = true, seconds = true }
   const left = until === null ? 0 : until - (now.getHours() * 60 + m);
   const from = m * 6;
   const sweep = Math.min(left, 60) * 6;
+  const band = duty ? Math.min(duty.end - (now.getHours() * 60 + m), 60) * 6 : 0;
   return (
     <svg className="clock" viewBox="0 0 400 400" role="img" aria-label={now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}>
       <path d="M200 26C198 14 204 4 216 0" stroke="var(--stem)" strokeWidth="11" strokeLinecap="round" fill="none" transform="translate(0 8)" />
@@ -45,6 +51,7 @@ export function AppleClock({ now, until, color, numbers = true, seconds = true }
           ? <circle cx="200" cy="200" r="154" fill={color} />
           : <path d={`M200 200L${at(from, 154)}A154 154 0 ${sweep > 180 ? 1 : 0} 1 ${at(from + sweep, 154)}Z`} fill={color} />)}
         <Face numbers={numbers} />
+        {duty && band > 0 && <g fill="none"><path d={ring(from, from + band)} stroke="#16182B" strokeWidth="25" /><path d={ring(from + Math.min(0.9, band / 3), from + band - Math.min(0.9, band / 3))} stroke={duty.color} strokeWidth="19" /></g>}
         <g stroke="#16182B" strokeLinecap="round">
           <path d={`M200 200L${at(h * 30, 78)}`} strokeWidth="13" />
           <path d={`M200 200L${at(from, 126)}`} strokeWidth="9" />

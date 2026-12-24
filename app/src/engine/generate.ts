@@ -1,3 +1,4 @@
+import { hostOf, inOrder, mainOf, roleOf } from "./duty";
 import { formatDuration, formatRange, formatTime } from "./time";
 import { PALETTE, uid, type Block, type Minutes } from "./types";
 
@@ -8,9 +9,12 @@ export interface FixedEvent {
   end: Minutes;
   color?: string;
   alert?: boolean;
+  duty?: Block["duty"];
 }
 
 export interface ClassSlot {
+  id?: string;
+  duty?: Block["duty"];
   name?: string;
   color?: string;
   alert?: boolean;
@@ -180,6 +184,7 @@ export function buildDay(input: BuildInput): BuildResult {
     color: f.color ?? "#C3C8D4",
     alert: f.alert ?? true,
     pinned: true,
+    ...(f.duty ? { duty: f.duty } : {}),
   }));
 
   const lengths = classes.map(() => 0);
@@ -199,12 +204,13 @@ export function buildDay(input: BuildInput): BuildResult {
       const name = c.name?.trim() || `Period ${p.cls + 1}`;
       lengths[p.cls] += p.end - p.start;
       blocks.push({
-        id: uid(),
+        id: seen.has(p.cls) ? uid() : c.id ?? uid(),
         name: seen.has(p.cls) ? `${name} (continued)` : name,
         start: p.start,
         end: p.end,
         color: c.color ?? PALETTE[p.cls % (PALETTE.length - 1)].hex,
         alert: c.alert ?? true,
+        ...(c.duty ? { duty: c.duty } : {}),
       });
       seen.add(p.cls);
     }
@@ -232,8 +238,38 @@ export function buildDay(input: BuildInput): BuildResult {
 const STAYS = /\b(lunch|recess|brunch|breakfast|nutrition|assembly|dismissal|drill|break|elective|specials?)\b/i;
 export const looksPinned = (b: Block) => b.pinned ?? STAYS.test(b.name);
 
-/** Re-fit a day into new hours: pinned blocks keep their times, everything else shares what is left. */
-export function refit(
+/** Re-fit a day into new hours: pinned blocks keep their times, everything else shares what is left. Duties go with their class. */
+export function refit(blocks: Block[], opt: Parameters<typeof refitClasses>[1]): BuildResult {
+  const main = mainOf(blocks);
+  // A duty with no class around it, like the bus line, keeps its time and never becomes a class.
+  const alone = main.filter((b) => roleOf(b, blocks) !== "class").map((b) => b.id);
+  const r = refitClasses(main, { ...opt, pinned: new Set([...opt.pinned, ...alone]) });
+  if (r.errors.length) return r;
+  const added: Block[] = [];
+  for (const d of blocks) {
+    if (main.includes(d) || opt.skip.has(d.id)) continue;
+    const duty = roleOf(d, blocks) as "me" | "all"; // in a shorter class it might not look like one any more
+    if (opt.pinned.has(d.id)) {
+      const start = Math.max(d.start, opt.start), end = Math.min(d.end, opt.end);
+      if (end > start) added.push({ ...d, duty, start, end });
+      continue;
+    }
+    const was = hostOf(d, blocks)!;
+    const host = r.blocks.find((b) => b.id === was.id) ?? r.blocks.find((b) => b.name === was.name.replace(/ \(continued\)$/, ""));
+    if (!host) {
+      r.notes.push(`${d.name} was during ${was.name}, so it's left out too.`);
+      continue;
+    }
+    const long = d.end - d.start;
+    const inside = d.end <= was.end;
+    let start = Math.max(0, host.start + d.start - was.start);
+    if (inside) start = Math.min(start, Math.max(host.start, host.end - long));
+    added.push({ ...d, duty, start, end: inside ? Math.min(start + long, host.end) : Math.min(1440, start + long) });
+  }
+  return { ...r, blocks: inOrder([...r.blocks, ...added]) };
+}
+
+function refitClasses(
   blocks: Block[],
   opt: { start: Minutes; end: Minutes; pinned: Set<string>; skip: Set<string>; add: FixedEvent[]; split: boolean; passing: number },
 ): BuildResult {
@@ -255,7 +291,7 @@ export function refit(
       continue;
     }
     // Classes keep their proportions: a 10-minute homeroom doesn't grow into a full period.
-    const slot = { name, color: b.color, alert: b.alert, weight: b.end - b.start };
+    const slot = { id: b.id, name, color: b.color, alert: b.alert, duty: b.duty, weight: b.end - b.start };
     slots.set(name, slot);
     classes.push(slot);
   }
@@ -265,7 +301,7 @@ export function refit(
 /** The most common gap between neighbouring blocks: the school's passing time. */
 export function usualGap(blocks: Block[]): number {
   const tally = new Map<number, number>();
-  const s = [...blocks].sort((a, b) => a.start - b.start);
+  const s = mainOf(blocks).sort((a, b) => a.start - b.start);
   for (let i = 1; i < s.length; i++) {
     const g = s[i].start - s[i - 1].end;
     if (g >= 0 && g <= 15) tally.set(g, (tally.get(g) ?? 0) + 1);
