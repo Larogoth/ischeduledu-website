@@ -106,7 +106,7 @@ export function App() {
           </div>
         </div>
       )}
-      <LiveTitle />
+      <LiveTitle students={board} />
       <AskHost />
       <Ringing />
       <Toasts />

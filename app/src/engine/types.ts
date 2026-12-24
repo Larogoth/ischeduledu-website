@@ -12,6 +12,8 @@ export interface Block {
   alert: boolean;
   /** Stays put when the day is re-fitted (lunch, recess, assembly). */
   pinned?: boolean;
+  /** Set by hand: a duty for the teacher only, a duty students may see, or not a duty. Otherwise worked out in duty.ts. */
+  duty?: "me" | "all" | "no";
 }
 
 export interface Schedule {

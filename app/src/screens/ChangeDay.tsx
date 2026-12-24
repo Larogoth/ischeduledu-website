@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { looksPinned, refit, usualGap, type FixedEvent } from "../engine/generate";
+import { hostOf, isDuty, mainOf } from "../engine/duty";
 import { planFor } from "../engine/resolve";
 import { formatDuration, formatRange, longDate } from "../engine/time";
 import type { Data, ISODate } from "../engine/types";
@@ -21,13 +22,16 @@ export function ChangeDay({ iso, onClose }: { iso: ISODate; onClose: () => void 
   const changed = iso in data.changes || iso in data.swaps || iso in data.daysOff;
   const normal = useMemo(() => planFor({ ...data, changes: without(data.changes, iso) }, iso), [data, iso]);
   const blocks = normal.blocks;
-  const a = blocks.length ? Math.min(...blocks.map((b) => b.start)) : 480;
-  const z = blocks.length ? Math.max(...blocks.map((b) => b.end)) : 900;
+  const main = mainOf(blocks);
+  const a = blocks.length ? Math.min(...main.map((b) => b.start)) : 480;
+  const z = blocks.length ? Math.max(...main.map((b) => b.end)) : 900;
+  /** A duty goes wherever its class goes. One on its own keeps its time. */
+  const usual = (b: (typeof blocks)[number]): Fit => hostOf(b, blocks) ? "fit" : isDuty(b, blocks) || looksPinned(b) ? "stay" : "fit";
 
   const [how, setHow] = useState<"times" | "other" | "off">(blocks.length ? "times" : normal.off ? "off" : "other");
   const [start, setStart] = useState(a);
   const [end, setEnd] = useState(z);
-  const [fits, setFits] = useState<Record<string, Fit>>(() => Object.fromEntries(blocks.map((b) => [b.id, looksPinned(b) ? "stay" : "fit"])));
+  const [fits, setFits] = useState<Record<string, Fit>>(() => Object.fromEntries(blocks.map((b) => [b.id, usual(b)])));
   const [extra, setExtra] = useState<Extra[]>([]);
   const [split, setSplit] = useState(false);
   const [other, setOther] = useState<string | null>(data.swaps[iso] ?? null);
@@ -35,7 +39,7 @@ export function ChangeDay({ iso, onClose }: { iso: ISODate; onClose: () => void 
 
   const pick = (f: Fit) => new Set(blocks.filter((b) => fits[b.id] === f).map((b) => b.id));
   const result = refit(blocks, { start, end, pinned: pick("stay"), skip: pick("skip"), add: extra, split, passing: usualGap(blocks) });
-  const touched = start !== a || end !== z || extra.length > 0 || split || blocks.some((b) => fits[b.id] !== (looksPinned(b) ? "stay" : "fit"));
+  const touched = start !== a || end !== z || extra.length > 0 || split || blocks.some((b) => fits[b.id] !== usual(b));
   const lost = blocks.filter((b) => fits[b.id] === "stay" && !result.blocks.some((r) => r.id === b.id));
 
   const presets: [string, number, number][] = [["1 hour late", a + 60, z], ["2 hours late", a + 120, z], ["Out 1 hour early", a, z - 60], ["Out 2 hours early", a, z - 120]];
@@ -85,7 +89,7 @@ export function ChangeDay({ iso, onClose }: { iso: ISODate; onClose: () => void 
               {blocks.map((b) => (
                 <li key={b.id}>
                   <i className="dot" style={{ background: b.color }} /><b>{b.name}</b>
-                  <Choice label={b.name} value={fits[b.id]} onChange={(f) => setFits({ ...fits, [b.id]: f })} options={[["fit", "Adjust"], ["stay", "Keep time"], ["skip", "Skip"]]} />
+                  <Choice label={b.name} value={fits[b.id]} onChange={(f) => setFits({ ...fits, [b.id]: f })} options={[...(isDuty(b, blocks) && !hostOf(b, blocks) ? [] : [["fit", hostOf(b, blocks) ? "Go with class" : "Adjust"] as [Fit, string]]), ["stay", "Keep time"], ["skip", "Skip"]]} />
                 </li>
               ))}
             </ul>

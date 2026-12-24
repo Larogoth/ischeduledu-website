@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- reads files and links of unknown shape */
 import * as pako from "pako";
+import { inOrder } from "./duty";
 import { parseTime } from "./time";
 import { PALETTE, uid, type Block, type Schedule } from "./types";
 
@@ -15,6 +16,7 @@ const fromBase64 = (s: string) =>
 /**
  * The iPhone app's v3 format ({n, e:[{n,s,e}], t}) plus fields it ignores: b/f are wall-clock
  * minutes (so a share across time zones keeps its times), c is the colour and a the alert.
+ * d says what the teacher chose for a duty.
  */
 export function encodeShare(s: Schedule): string {
   const now = new Date();
@@ -26,7 +28,7 @@ export function encodeShare(s: Schedule): string {
     n: s.name,
     t: 0,
     e: s.blocks.map((b) => ({
-      n: b.name, s: secs(b.start), e: secs(b.end), b: b.start, f: b.end, c: b.color.slice(1), a: b.alert ? 1 : 0,
+      n: b.name, s: secs(b.start), e: secs(b.end), b: b.start, f: b.end, c: b.color.slice(1), a: b.alert ? 1 : 0, ...(b.duty ? { d: b.duty } : {}),
     })),
   });
   const raw = new TextEncoder().encode(json);
@@ -76,11 +78,11 @@ export function readSchedule(raw: unknown): Schedule {
       color: color && color !== "#0000FF" ? color : PALETTE[blocks.length % (PALETTE.length - 1)].hex,
       alert: typeof e.a === "number" ? e.a === 1 : e.alert !== false && e.enableAlert !== false,
       ...(e.pinned === true ? { pinned: true } : {}),
+      ...(["me", "all", "no"].includes(e.d ?? e.duty) ? { duty: e.d ?? e.duty } : {}),
     });
   }
   if (!blocks.length) throw new Error("That schedule has no classes in it.");
-  blocks.sort((a, b) => a.start - b.start);
-  return { id: uid(), name: String(o.n ?? o.name ?? "").trim().slice(0, 80) || "Imported schedule", blocks };
+  return { id: uid(), name: String(o.n ?? o.name ?? "").trim().slice(0, 80) || "Imported schedule", blocks: inOrder(blocks) };
 }
 
 /** A link, a scanned code or a file's text. */
@@ -125,7 +127,7 @@ export function toIscheduleFile(s: Schedule): string {
     id: uuid(), name: s.name, scheduleType: "custom",
     events: s.blocks.map((b) => ({
       id: uuid(), name: b.name, startTime: secs(b.start), endTime: secs(b.end), enableAlert: b.alert,
-      colorData: { red: ch(b.color, 0), green: ch(b.color, 1), blue: ch(b.color, 2) },
+      colorData: { red: ch(b.color, 0), green: ch(b.color, 1), blue: ch(b.color, 2) }, ...(b.duty ? { duty: b.duty } : {}),
     })),
   });
 }

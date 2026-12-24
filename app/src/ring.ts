@@ -234,18 +234,21 @@ export function startRinger() {
   let last = Date.now();
   let queue: TimedBell[] = [];
   let made = "";
+  // Students are looking at the classroom display, so the teacher's own duties stay quiet there.
+  const onBoard = () => location.hash.startsWith("#/board");
+  const kind = () => `${isoOf(new Date())}${onBoard()}`;
   const refill = () => {
     const today = isoOf(new Date());
     // From yesterday, so a bell at midnight isn't lost when the date changes.
-    queue = upcomingBells(getData(), addDays(today, -1), 3, last);
-    made = today;
+    queue = upcomingBells(getData(), addDays(today, -1), 3, last, onBoard());
+    made = kind();
   };
   refill();
   onData(refill);
   const check = () => {
     feelPulse();
     const now = Date.now();
-    if (now < last || made !== isoOf(new Date())) {
+    if (now < last || made !== kind()) {
       last = Math.min(last, now);
       refill();
     }

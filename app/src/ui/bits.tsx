@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { formatTime, inputTime, parseTime } from "../engine/time";
 import { PALETTE, type Block, type Minutes, type Schedule } from "../engine/types";
-import { byStart } from "../engine/resolve";
+import { inOrder, isDuty, mainOf } from "../engine/duty";
 import { useData } from "../store";
 import { COFFEE_URL } from "../coffee";
 
@@ -140,8 +140,8 @@ export function Strip({ blocks }: { blocks: Block[] }) {
   const z = Math.max(...blocks.map((b) => b.end));
   return (
     <div className="strip" aria-hidden="true">
-      {[...blocks].sort(byStart).map((b) => (
-        <i key={b.id} style={{ left: `${((b.start - a) / (z - a)) * 100}%`, width: `calc(${((b.end - b.start) / (z - a)) * 100}% - 2px)`, background: b.color }} />
+      {inOrder(blocks).map((b) => (
+        <i key={b.id} className={isDuty(b, blocks) ? "duty" : undefined} style={{ left: `${((b.start - a) / (z - a)) * 100}%`, width: `calc(${((b.end - b.start) / (z - a)) * 100}% - 2px)`, background: b.color }} />
       ))}
     </div>
   );
@@ -161,7 +161,12 @@ export function SchedulePick({ value, onChange, label, none, omit }: {
 
 export function hoursOf(s: Pick<Schedule, "blocks">, h24: boolean): string {
   if (!s.blocks.length) return "No classes yet";
-  return `${formatTime(Math.min(...s.blocks.map((b) => b.start)), h24)} – ${formatTime(Math.max(...s.blocks.map((b) => b.end)), h24)}`;
+  const main = mainOf(s.blocks);
+  return `${formatTime(Math.min(...main.map((b) => b.start)), h24)} – ${formatTime(Math.max(...main.map((b) => b.end)), h24)}`;
+}
+export function countOf(blocks: Block[]): string {
+  const duties = blocks.filter((b) => isDuty(b, blocks)).length;
+  return `${plural(blocks.length - duties, "class", "classes")}${duties ? ` and ${plural(duties, "duty", "duties")}` : ""}`;
 }
 export const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 

@@ -2,21 +2,21 @@ import { useEffect, useMemo, useState } from "react";
 import { encodeShare, toIscheduleFile } from "../engine/share";
 import { pdfCanWrite, picturesToPdf, toPdf, type Fonts, type Link } from "../engine/pdf";
 import { qrRuns } from "../engine/qr";
-import { byStart } from "../engine/resolve";
+import { hasMine, inOrder, studentCopy } from "../engine/duty";
 import { PAGE, drawSheet } from "../engine/sheet";
 import { formatDuration, formatRange } from "../engine/time";
 import type { Schedule } from "../engine/types";
 import bodyFont from "../fonts/overpass-body.ttf?url";
 import boldFont from "../fonts/overpass-bold.ttf?url";
 import { toast, useData } from "../store";
-import { Icon, hoursOf } from "../ui/bits";
+import { Icon, Switch, hoursOf } from "../ui/bits";
 import { Sheet } from "../ui/dialogs";
 
 /** One link for everyone: phones that still have the iPhone app open it there, any other device gets a page that hands it to the web app. */
 export const shareLink = (s: Schedule) => `${location.origin}/import?${encodeShare(s)}`;
 
 export const asText = (s: Schedule, h24: boolean) =>
-  [s.name, hoursOf(s, h24), "", ...[...s.blocks].sort(byStart).map((b) => `${formatRange(b.start, b.end, h24)}  ${b.name} (${formatDuration(b.end - b.start)})`)].join("\n");
+  [s.name, hoursOf(s, h24), "", ...inOrder(s.blocks).map((b) => `${formatRange(b.start, b.end, h24)}  ${b.name} (${formatDuration(b.end - b.start)})`)].join("\n");
 
 function save(name: string, type: string, content: BlobPart) {
   const a = document.createElement("a");
@@ -54,7 +54,7 @@ export function useSheetFonts() {
 function drawnPdf(s: Schedule, h24: boolean): Uint8Array {
   const scale = 3;
   const pages: { canvas: HTMLCanvasElement; links: Link[] }[] = [];
-  drawSheet(s, h24, shareLink(s), () => {
+  drawSheet(s, h24, shareLink(studentCopy(s)), () => {
     const canvas = document.createElement("canvas");
     const links: Link[] = [];
     pages.push({ canvas, links });
@@ -80,7 +80,7 @@ function drawnPdf(s: Schedule, h24: boolean): Uint8Array {
 }
 
 export const sharePdf = (s: Schedule, h24: boolean) =>
-  shareFile(`${fileName(s.name)}.pdf`, "application/pdf", fonts && pdfCanWrite(s) ? toPdf(s, h24, shareLink(s), fonts) : drawnPdf(s, h24));
+  shareFile(`${fileName(s.name)}.pdf`, "application/pdf", fonts && pdfCanWrite(s) ? toPdf(s, h24, shareLink(studentCopy(s)), fonts) : drawnPdf(s, h24));
 
 export async function copyText(text: string, what: string) {
   try {
@@ -100,13 +100,16 @@ function Qr({ text }: { text: string }) {
   return <svg className="qr" viewBox={`0 0 ${made.size} ${made.size}`} shapeRendering="crispEdges" role="img" aria-label="Code to scan"><rect width="100%" height="100%" fill="#fff" /><path d={made.d} fill="#16182B" /></svg>;
 }
 
-export function ShareSheet({ s, onClose }: { s: Schedule; onClose: () => void }) {
+export function ShareSheet({ s: whole, onClose }: { s: Schedule; onClose: () => void }) {
   const h24 = useData().settings.clock24;
-  const [link] = useState(() => shareLink(s));
+  const [mine, setMine] = useState(() => !studentCopy(whole).blocks.length);
+  const s = useMemo(() => (mine ? whole : studentCopy(whole)), [mine, whole]);
+  const link = useMemo(() => shareLink(s), [s]);
   const text = asText(s, h24);
   return (
     <Sheet title={`Share ${s.name}`} onClose={onClose}>
       <div className="share">
+        {hasMine(whole.blocks) && <Switch label="Include my duties" note={mine ? "Anyone you send this to can see them." : "They're just for you, so they're left out."} on={mine} onChange={setMine} />}
         <Qr text={link} />
         <p>Scan with a phone or tablet camera. It opens in any browser.</p>
         <div className="share-list">

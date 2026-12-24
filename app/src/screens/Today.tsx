@@ -1,5 +1,5 @@
 import { bellsFor } from "../engine/bells";
-import { momentAt, planFor, rotationLetters, type DayPlan } from "../engine/resolve";
+import { momentAt, planFor, rotationLetters, studentPlan, type DayPlan } from "../engine/resolve";
 import { addDays, dateOf, dayName, formatTime, isoOf, longDate, minutesNow, weekday } from "../engine/time";
 import type { Block, Data, ISODate } from "../engine/types";
 import { soundReady, unlockSound } from "../ring";
@@ -33,14 +33,18 @@ export interface NowInfo {
   after: string;
   next: Block | null;
   also: Block[];
+  /** What's going on during the class. */
+  duties: Block[];
 }
 
 /** The words and numbers for this very second. Shared by Today and the classroom display. */
-export function describeNow(data: Data, plan: DayPlan, now: Date): NowInfo {
+export function describeNow(data: Data, day: DayPlan, now: Date, students = false): NowInfo {
+  const seen = (p: DayPlan) => (students ? studentPlan(p) : p);
+  const plan = seen(day);
   const m = minutesNow(now);
   const h24 = data.settings.clock24;
   const at = momentAt(plan.blocks, m);
-  const base = { color: "#A9DDFF", also: [] as Block[], next: at.next, until: null, left: null };
+  const base = { color: "#A9DDFF", also: [] as Block[], duties: at.duties, next: at.next, until: null, left: null };
   if (at.phase === "class") {
     const b = at.now[0];
     return { ...base, color: b.color, kicker: "Now", name: b.name, until: b.end, left: countdown((b.end - m) * 60), after: `left, ends at ${formatTime(b.end, h24)}`, also: at.now.slice(1) };
@@ -52,7 +56,7 @@ export function describeNow(data: Data, plan: DayPlan, now: Date): NowInfo {
   let after = "";
   const letters = rotationLetters(data.rotation, data.daysOff);
   for (let i = 1; i <= 21 && !after; i++) {
-    const p = planFor(data, addDays(plan.iso, i), letters);
+    const p = seen(planFor(data, addDays(plan.iso, i), letters));
     if (p.blocks.length) {
       const day = i === 1 ? "Tomorrow" : i < 7 ? dayName(p.iso) : longDate(p.iso);
       after = `${day}${p.letter ? ` is ${p.letter === "A" || p.letter === "E" || p.letter === "F" || p.letter === "H" ? "an" : "a"} ${p.letter} day and` : ""} starts at ${formatTime(p.blocks[0].start, h24)} with ${p.blocks[0].name}.`;
@@ -60,6 +64,14 @@ export function describeNow(data: Data, plan: DayPlan, now: Date): NowInfo {
   }
   return { ...base, kicker: "", name: plan.off ? plan.title : at.phase === "after" ? "That's the day" : "Nothing scheduled", after };
 }
+
+export const Duty = ({ b, m }: { b: Block; m: number }) => {
+  const { clock24 } = useData().settings;
+  return (
+    <p className="duty-now"><i style={{ background: b.color }} /><b>{b.name}</b>
+      <span><strong>{countdown((b.end - m) * 60)}</strong> left, ends at {formatTime(b.end, clock24)}</span></p>
+  );
+};
 
 function Hero({ plan, now }: { plan: DayPlan; now: Date }) {
   const data = useData();
@@ -74,9 +86,10 @@ function Hero({ plan, now }: { plan: DayPlan; now: Date }) {
         {n.left && <p className="count" role="timer" style={{ "--chars": n.left.length } as React.CSSProperties}>{n.left}</p>}
         <p className="hero-after">{n.after}</p>
         {n.also.map((b) => <p key={b.id} className="hero-after">Also now: {b.name}, until {formatTime(b.end, data.settings.clock24)}</p>)}
+        {n.duties.map((b) => <Duty key={b.id} b={b} m={m} />)}
         {n.kicker === "Now" && <p className="hero-next">{n.next ? <>Next: <b>{n.next.name}</b> at {formatTime(n.next.start, data.settings.clock24)}</> : "Last one today"}</p>}
       </div>
-      <AppleClock now={now} until={n.until} color={n.color === "#A9DDFF" && n.next ? n.next.color : n.color} />
+      <AppleClock now={now} duty={n.duties[0]} until={n.until} color={n.color === "#A9DDFF" && n.next ? n.next.color : n.color} />
       <div className="hero-foot">
         {bells.length > 0 && (!soundReady() && data.settings.sound !== "none"
           ? <button className="btn ghost" onClick={unlockSound}><Icon name="bell" />Allow bell sounds</button>
