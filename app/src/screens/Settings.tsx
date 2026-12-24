@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toCalendar } from "../engine/ics";
 import { addDays, isoOf } from "../engine/time";
 import type { Settings as S } from "../engine/types";
-import { checkForUpdate, install, isApple, isInstalled, useInstaller } from "../pwa";
+import { checkForUpdate, install, isApple, isInstalled, useInstaller, version } from "../pwa";
 import { pushKey, pushOn, pushSupported, turnPushOff, turnPushOn } from "../push";
 import { playSound, previewVolume } from "../ring";
 import { cleanData, emptyData } from "../engine/defaults";
@@ -121,7 +121,7 @@ export function Settings() {
             : isApple() ? <p>To install: tap <Icon name="share" size={18} /> <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</p>
             : <p>To install: open your browser's menu and choose <b>Install</b> or <b>Add to Home screen</b>.</p>}
           <button className="btn" onClick={() => void checkForUpdate()}>Check for updates</button>
-          <p className="dim">Updated {__BUILT__}. New versions arrive by themselves.</p>
+          <p className="dim">Updated {__BUILT__}{version && `, version ${version}`}. New versions arrive by themselves.</p>
         </section>
 
         {!demo && <section className="card stack">
