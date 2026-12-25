@@ -12,8 +12,8 @@ export interface Store {
   list(prefix: string): Promise<string[]>;
 }
 
-export function siteStore(): Store {
-  const s = getStore({ name: "bells", consistency: "strong" });
+export function siteStore(name = "bells"): Store {
+  const s = getStore({ name, consistency: "strong" });
   return {
     get: (k) => s.get(k, { type: "json" }),
     set: (k, v) => s.setJSON(k, v),

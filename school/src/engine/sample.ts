@@ -33,7 +33,7 @@ export function sampleSchool(): School {
     ["Quinn", "sci", ["g5", "g6"]], ["Reed", "sci", ["g7", "g8"]], ["Sutton", "ss", ["g5", "g6"]], ["Turner", "ss", ["g7", "g8"]],
   ];
   return {
-    v: 1, name: "Sample K-8 School", how: "sample", cycle: "week", days: 5, from: "", to: "", bells: [low, high], grades, groups,
+    v: 1, id: "sample", name: "Sample K-8 School", how: "sample", cycle: "week", days: 5, from: "", to: "", bells: [low, high], grades, groups,
     subjects: [subject("read", "Reading"), subject("write", "Writing"), subject("math", "Math"), subject("sci", "Science"), subject("ss", "Social Studies"), subject("small", "Small Groups"),
       subject("pe", "PE", true), subject("art", "Art", true), subject("music", "Music", true), subject("stem", "STEM", true)],
     teachers: [
@@ -60,7 +60,7 @@ export function middleSchool(): School {
     ["Keller", ["math"], ["7"]], ["Lopez", ["ela"], ["7"]], ["Morgan", ["ela"], ["7"]], ["Nash", ["sci"], ["7"]], ["Owens", ["ss"], ["5", "7"]],
   ];
   return {
-    v: 1, name: "Middle", how: "scratch", cycle: "week", days: 5, from: "", to: "", bells: [bell],
+    v: 1, id: "sample", name: "Middle", how: "scratch", cycle: "week", days: 5, from: "", to: "", bells: [bell],
     grades: [grade("5", "5th Grade", "p3", "p1"), grade("6", "6th Grade", "p4", "p7"), grade("7", "7th Grade", "p5", "p6")],
     groups: ["5A", "5B", "5C", "5D", "6A", "6B", "6C", "6D", "7A", "7B", "7C", "7D"].map((x) => ({ id: x, name: x, grade: x[0] })),
     subjects: [subject("math", "Math"), subject("ela", "Reading"), subject("sci", "Science"), subject("ss", "Social Studies"), subject("pe", "PE", true), subject("art", "Art", true), subject("music", "Music", true), subject("stem", "STEM", true)],

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- reads files and links of unknown shape */
 import { quickBells } from "./edit";
-import { allDays, type Bell, type Duty, type Grade, type Lesson, type School, type SpecialDay, type Teacher } from "./types";
+import { allDays, uid, type Bell, type Duty, type Grade, type Lesson, type School, type SpecialDay, type Teacher } from "./types";
 
 const obj = (x: unknown): Record<string, any> => (x && typeof x === "object" && !Array.isArray(x) ? (x as any) : {});
 const list = (x: unknown, most = 600): any[] => (Array.isArray(x) ? x.slice(0, most) : []);
@@ -70,7 +70,7 @@ export function cleanSchool(raw: unknown): School {
       set: Object.fromEntries(Object.entries(obj(d.set)).filter(([k, v]) => slot.has(k) && Array.isArray(v) && minute(v[0]) && minute(v[1]) && v[1] > v[0]).map(([k, v]) => [k, [v[0], v[1]] as [number, number]])) };
   }, 20);
   return {
-    v: 1, name: str(r.name, 60), how: (["sheet", "scratch", "sample"] as const).find((h) => h === r.how) ?? "scratch", cycle, days, from: date(r.from), to: date(r.to),
+    v: 1, id: str(r.id, 40) || uid(), name: str(r.name, 60), how: (["sheet", "scratch", "sample"] as const).find((h) => h === r.how) ?? "scratch", cycle, days, from: date(r.from), to: date(r.to),
     bells, grades, groups, subjects, teachers, lessons, duties, specialDays, ticks: [...new Set(list(r.ticks, 100).map((x) => str(x, 40)))],
   };
 }

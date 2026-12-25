@@ -10,7 +10,7 @@ const and = (list: string[]) => (list.length < 2 ? list.join("") : `${list.slice
 const plain = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** The link the office sends to everyone: pick your name, look it over, add it. */
-export function Staff({ pack, onClose }: { pack: Pack; onClose: () => void }) {
+export function Staff({ pack, first = -1, link, onClose }: { pack: Pack; /** Whose link it is, when it's one person's. */ first?: number; link?: string; onClose: () => void }) {
   const real = useData();
   const demo = useDemo();
   const { settings } = real;
@@ -19,7 +19,7 @@ export function Staff({ pack, onClose }: { pack: Pack; onClose: () => void }) {
   const inUse = (id: string) => real.week.some((w) => w.plan === id) || (real.rotation.on && Object.values(real.rotation.plans).includes(id));
   const nameIn = (from: string) => from.slice(pack.school.length + 1);
   const current = nameIn((copies.find((s) => inUse(s.id)) ?? copies[0])?.from ?? "");
-  const [who, setWho] = useState(() => (pack.people.length === 1 ? 0 : pack.people.findIndex((p) => p.name === current)));
+  const [who, setWho] = useState(() => (first >= 0 ? first : pack.people.length === 1 ? 0 : pack.people.findIndex((p) => p.name === current)));
   const [q, setQ] = useState("");
   const [day, setDay] = useState(0);
   const [wanted, setUse] = useState<boolean | null>(null);
@@ -74,7 +74,7 @@ export function Staff({ pack, onClose }: { pack: Pack; onClose: () => void }) {
         <button className="btn primary big" onClick={add}>{newer ? "Update my schedule" : "Add my schedule"}</button>
         <button className="btn big" onClick={onClose}>Not now</button>
       </div>
-      <CopyForHome />
+      <CopyForHome link={link} />
     </main>
   );
 }

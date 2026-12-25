@@ -101,7 +101,7 @@ export function anySchool(seed: number): School {
     }
   }
   for (let i = 0; i < most; i++) teachers.push(teacher(`sp${i}`, `Special ${i}`, [["pe", "art", "music"][i % 3]], []));
-  return { v: 1, name: "Any", how: "scratch", from: "", to: "", specialDays: [], ticks: [], cycle, days, bells, grades, groups, teachers, lessons: [], duties: [],
+  return { v: 1, id: "test", name: "Any", how: "scratch", from: "", to: "", specialDays: [], ticks: [], cycle, days, bells, grades, groups, teachers, lessons: [], duties: [],
     subjects: [...[...core, "lab", "read"].map((id) => ({ id, name: id, special: false, atOnce: 1 })), ...["pe", "art", "music"].map((id) => ({ id, name: id, special: true, atOnce: 1 }))] };
 }
 

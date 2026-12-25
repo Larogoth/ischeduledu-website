@@ -2,7 +2,8 @@ import { useSyncExternalStore } from "react";
 import { ask } from "./ui/dialogs";
 
 const START = import.meta.env.BASE_URL === "/school/" ? "/start" : "/today";
-const read = () => location.hash.replace(/^#/, "") || START;
+/** A short staff link lands here as #k7pm-2qxd, with no page in front. */
+const read = () => { const h = location.hash.slice(1); return !h ? START : h.startsWith("/") ? h : `/import?s=${h}`; };
 let current = read();
 let dirty: (() => boolean) | null = null;
 const listeners = new Set<() => void>();

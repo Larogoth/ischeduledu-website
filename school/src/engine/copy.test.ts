@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeCopy, isCopy, readCopy, toFile } from "./copy";
+import { encodeCopy, isCopy, linkIn, readCopy, toFile } from "./copy";
 import { onDay, fromPreset, PRESETS } from "./special";
 import { packOf, pagesOf, personOf, doorOf, fillDuty } from "./hand";
 import { review } from "./review";
@@ -34,6 +34,13 @@ describe("a copy of the whole school", () => {
     expect(seen(onDay(back, back.specialDays[1]))).toEqual(seen(onDay(full, full.specialDays[1])));
   });
   it("comes back the same from a file", () => expect(seen(readCopy(toFile(full)))).toEqual(seen(full)));
+  it("is still the same school, and only a backup carries its staff link", () => {
+    const link = { code: "k7pm-2qxd", owner: "a".repeat(32) };
+    expect(readCopy(encodeCopy(full)).id).toBe(full.id);
+    expect(readCopy(toFile(full, link)).id).toBe(full.id);
+    expect(linkIn(toFile(full, link))).toEqual(link);
+    for (const t of [toFile(full), encodeCopy(full), "{oops", "{}", "hello"]) expect(linkIn(t)).toBeNull();
+  });
   it("says what's wrong with anything else", () => {
     expect(() => readCopy("https://ischeduledu.app/import?plan=abc")).toThrow(/copy=/);
     expect(() => readCopy('{"app":"iSchedulEDU","schedules":[]}')).toThrow(/backup/);

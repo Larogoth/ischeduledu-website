@@ -401,7 +401,7 @@ export function used(grid: Grid, r: Reading): number {
 
 // ---- making a school out of it ----
 
-export const bareSchool = (name = "", cycle: Cycle = "same", days = 1): School => ({ v: 1, name, how: "scratch", cycle, days, from: "", to: "", bells: [], grades: [], groups: [], subjects: [], teachers: [], lessons: [], duties: [], specialDays: [], ticks: [] });
+export const bareSchool = (name = "", cycle: Cycle = "same", days = 1): School => ({ v: 1, id: uid(), name, how: "scratch", cycle, days, from: "", to: "", bells: [], grades: [], groups: [], subjects: [], teachers: [], lessons: [], duties: [], specialDays: [], ticks: [] });
 export const newTeacher = (name: string, more: Partial<Teacher> = {}): Teacher => ({ id: uid(), name, room: "", subjects: [], grades: [], own: null, planning: 1, away: [], lunch: null, helps: [], ...more });
 export const newGrade = (name: string, bell: string): Grade => ({ id: uid(), name, bell, lunch: null, needs: [], specials: { slots: [], from: [], together: true } });
 

@@ -30,7 +30,11 @@ function small(s: School): School {
 
 export const encodeCopy = (s: School) => `copy=${pack(small(s))}`;
 export const isCopy = (text: string) => /(^|[?&#\s])copy=[\w-]/.test(text);
-export const toFile = (s: School) => JSON.stringify({ app: "iSchedulEDU School", school: s });
+/** link: the staff link made on this device, so it can still be updated from another one. */
+export const toFile = (s: School, link: unknown = null) => JSON.stringify({ app: "iSchedulEDU School", school: s, ...(link ? { link } : {}) });
+export function linkIn(text: string): unknown {
+  try { return /^\s*\{/.test(text) ? JSON.parse(text).link ?? null : null; } catch { return null; }
+}
 /** A link, or what was in a backup file. */
 export function readCopy(text: string): School {
   let raw: unknown;

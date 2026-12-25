@@ -34,6 +34,7 @@ export default function MasterSchedule() {
           <li><b>Common planning,</b> co-teachers, double periods and specials that change by day.</li>
         </Part>
         <Part id="hand" title="Hand it out" lead="Teachers don't have to learn anything new. They open your link and pick their name." shot={<Shot name="school-staff-phone" alt="A teacher's phone with a list of names to pick from" />}>
+          <li><b>One short link</b> for the whole staff, or a code to scan. It stays the same when you update the schedule.</li>
           <li><b>Their own week</b> goes into iSchedulEDU, with duties if you add them.</li>
           <li><b>Delays and early release</b> come along too, ready for a snow day.</li>
           <li><b>On paper:</b> a poster for the office, a sign for each door and a page for each teacher.</li>
@@ -45,7 +46,7 @@ export default function MasterSchedule() {
           <li><b>Slide ahead</b> to see any time of the day.</li>
         </Part>
         <section className="part plain" aria-labelledby="private">
-          <div><h2 id="private">It stays with you</h2><p>The schedule is saved on your device. There's no account, and you never enter a student's name. If someone else is helping, send them a copy.</p><Open /></div>
+          <div><h2 id="private">It stays with you</h2><p>The schedule is saved on your device. There's no account, and you never enter a student's name. If you make a short link for your staff, a scrambled copy goes online that only the link can open. <a href="/privacy-policy/">See the privacy policy</a>.</p><Open /></div>
         </section>
       </div>
     </Layout>

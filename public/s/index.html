@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your schedule | iSchedulEDU</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center; font: 600 19px/1.4 system-ui, sans-serif; background: #EAF3FA; color: #16182B; }
+  @media (prefers-color-scheme: dark) { body { background: #12131F; color: #F3F4FA; } a { color: #8CC7FF; } }
+</style>
+</head>
+<body>
+<p id="say" role="status"></p>
+<noscript><p>iSchedulEDU needs JavaScript to open this. Turn it on, or ask your school for a printed schedule.</p></noscript>
+<script>
+  // A school's short staff link: ischeduledu.app/s#k7pm-2qxd. The app reads the code after the #.
+  // Someone who already uses iSchedulEDU may have an older copy on their device that doesn't know these links,
+  // so the newest one is put in place first.
+  (async function () {
+    var app = "/app/" + location.hash;
+    var open = function () { location.replace(app); };
+    var slow = setTimeout(function () { document.getElementById("say").textContent = "Getting your schedule…"; }, 400);
+    setTimeout(open, 8000);
+    try {
+      var reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration("/app/");
+      if (reg) {
+        await reg.update();
+        var w = reg.installing || reg.waiting;
+        if (w) await new Promise(function (done) {
+          var step = function () {
+            if (w.state === "installed") w.postMessage("update");
+            else if (w.state === "activated" || w.state === "redundant") done();
+          };
+          w.addEventListener("statechange", step);
+          step();
+        });
+      }
+    } catch (e) { /* the copy that's there will do */ }
+    clearTimeout(slow);
+    open();
+  })();
+</script>
+</body>
+</html>

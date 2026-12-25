@@ -125,7 +125,9 @@ export function Spreadsheet() {
   const bring = async () => {
     if (!school) return;
     if (here && !sample && (here.lessons.length || here.teachers.length) && !(await ask({ title: "Replace the school that's here?", body: `${here.name.trim() || "The one on this device"} goes away, and this one takes its place.`, yes: "Replace it" }))) return;
-    open(school, "Brought in your spreadsheet");
+    // Pasting a corrected sheet again is still the same school, so it keeps its staff link.
+    const same = here && !sample && (!school.name.trim() || !here.name.trim() || school.name.trim().toLowerCase() === here.name.trim().toLowerCase());
+    open(same ? { ...school, id: here.id } : school, "Brought in your spreadsheet");
     const timed = tablesOf(readings[0]!).every((r) => r.columns.some((c) => c.start !== null));
     if (!timed) toast("Now set the times of your periods");
     go(timed ? "/schedule" : "/day");

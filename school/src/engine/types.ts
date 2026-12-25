@@ -101,6 +101,8 @@ export interface SpecialDay {
 export type Cycle = "same" | "week" | "letters";
 export interface School {
   v: 1;
+  /** Stays the same through changes, copies and backups, so its staff link can be found again. */
+  id: string;
   name: string;
   /** How it was started, so the guide shows the right steps. */
   how: "sheet" | "scratch" | "sample";

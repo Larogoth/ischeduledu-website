@@ -83,13 +83,13 @@ export const STEPS: Step[] = [
   },
   {
     name: "Share a draft, then hand it out", to: "/hand", go: "Go to Hand out",
-    what: "Print the board or send the links to a few teachers first. When it's right, send everyone theirs.",
+    what: "Print the board or send the link to a few teachers first. When it's right, send it to everyone.",
     checks: [
       { id: "h1", text: "Two or three teachers have checked it" },
       { id: "h2", text: "The office has the poster" },
-      { id: "h3", text: "Everyone has opened their link" },
+      { id: "h3", text: "Everyone has opened the link" },
     ],
-    why: "Teachers spot things you can't, and they'd rather say so now.", trap: "Changing it later without sending a new link.",
+    why: "Teachers spot things you can't, and they'd rather say so now.", trap: "Changing it later without updating the link and telling everyone to open it again.",
   },
 ];
 

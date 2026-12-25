@@ -33,7 +33,7 @@ export function Start() {
         <h1>Make your school's master schedule</h1>
         <p>Every teacher, every class, every period, on one board. When it's done, each teacher opens a link and has their own day in iSchedulEDU.</p>
         <Ways list={WAYS.filter(([id]) => !sample || id !== "sample")} />
-        <p className="fine">{FOR} It's free, and it all stays on this device. You never enter a student's name.</p>
+        <p className="fine">{FOR} It's free, and it stays on this device until you hand it out. You never enter a student's name.</p>
         <a href="/app/">Just need your own schedule? Open iSchedulEDU</a>
       </main>
     );

@@ -5,7 +5,8 @@ import { weekday } from "./time";
 import { LETTERS, PALETTE, uid, type Block, type Data, type ISODate, type Schedule } from "./types";
 
 // One link for a whole staff. The office makes it in the school schedule maker, each teacher opens it,
-// picks their name, and has their own days here. Everything is inside the link, so nothing is stored online.
+// picks their name, and has their own days here. A long link has everything inside it, so nothing is stored
+// online. A short one opens a locked copy that is: see online.ts.
 
 /** class, lunch, quiet (planning, homeroom) or a duty that's only for the teacher. */
 export type What = "class" | "lunch" | "quiet" | "duty";
@@ -121,6 +122,14 @@ export function schedulesFor(p: Pack, person: Person): Ready[] {
     const days = daysLabel(p, plan.days);
     return { plan, schedule: { id: uid(), name: plan.kind ? [plan.kind, days].filter(Boolean).join(", ") : days || "School day", blocks: blocksOf(plan.entries, paint), from: `${p.school}|${person.name}`, ...(plan.kind ? { special: { name: plan.kind, cycle: p.cycle, days: plan.days } } : {}) } };
   });
+}
+
+/** "Mrs. Diaz-Lee" → "mrs-diaz-lee", for the end of a short link. */
+export const slugOf = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** Who a link is for, when it says and only one person fits. */
+export function whoIn(p: Pack, slug: string): number {
+  const fit = p.people.flatMap((x, i) => (slug && slugOf(x.name) === slug ? [i] : []));
+  return fit.length === 1 ? fit[0] : -1;
 }
 
 export const schoolOf = (from: string) => from.slice(0, from.lastIndexOf("|"));

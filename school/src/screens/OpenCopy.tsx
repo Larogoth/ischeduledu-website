@@ -3,8 +3,9 @@ import { go, replace } from "../../../app/src/router";
 import { isoOf } from "../../../app/src/engine/time";
 import { Field, Icon, plural } from "../../../app/src/ui/bits";
 import { fileName, shareFile } from "../../../app/src/ui/files";
-import { isCopy, readCopy, toFile } from "../engine/copy";
+import { isCopy, linkIn, readCopy, toFile } from "../engine/copy";
 import type { School } from "../engine/types";
+import { cleanLink, keepLink, linkOf } from "../online";
 import { open, useMaybeSchool, useSample } from "../store";
 import { Bad } from "../ui/frame";
 
@@ -23,9 +24,9 @@ export function OpenCopy({ query }: { query: string }) {
           <p>{plural(found.groups.length, "class", "classes")}, {plural(found.teachers.length, "teacher")}, {found.lessons.length ? `${plural(found.lessons.length, "class period")} on the schedule` : "no schedule yet"}.</p>
           {mine && <>
             <p className="note"><Icon name="warn" size={18} /><span>This takes the place of {mine.name.trim() ? `${mine.name.trim()}, which is` : "the school that's"} on this device now.</span></p>
-            <button className="btn" onClick={() => shareFile(`${fileName(mine.name.trim() || "School schedule")} ${isoOf(new Date())}.json`, "application/json", toFile(mine))}><Icon name="down2" />Save a backup of mine first</button>
+            <button className="btn" onClick={() => shareFile(`${fileName(mine.name.trim() || "School schedule")} ${isoOf(new Date())}.json`, "application/json", toFile(mine, linkOf(mine)))}><Icon name="down2" />Save a backup of mine first</button>
           </>}
-          <button className="btn primary" onClick={() => { open(found, "Opened the copy"); replace(found.lessons.length ? "/schedule" : "/start"); }}>Open it</button>
+          <button className="btn primary" onClick={() => { const link = cleanLink(linkIn(text)); if (link) keepLink(link); open(found, "Opened the copy"); replace(found.lessons.length ? "/schedule" : "/start"); }}>Open it</button>
           <button className="btn plain" onClick={() => go("/start")}>Cancel</button>
         </section>
       ) : (
