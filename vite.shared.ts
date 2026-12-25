@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync, existsSync, copyFileSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, existsSync, copyFileSync, cpSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import react from "@vitejs/plugin-react-swc";
 import type { Plugin, UserConfig } from "vite";
@@ -13,8 +13,13 @@ function serviceWorker(home: string, outDir: string, own: string): Plugin {
     name: "service-worker",
     apply: "build",
     closeBundle() {
-      // The school maker has a name of its own, and no bells to ring.
-      if (existsSync(own)) { copyFileSync(own, join(outDir, "manifest.webmanifest")); rmSync(join(outDir, "ding.mp3"), { force: true }); }
+      // The school maker has a name and icons of its own, and no bells to ring.
+      if (existsSync(join(own, "manifest.webmanifest"))) {
+        copyFileSync(join(own, "manifest.webmanifest"), join(outDir, "manifest.webmanifest"));
+        rmSync(join(outDir, "ding.mp3"), { force: true });
+        rmSync(join(outDir, "icons"), { recursive: true, force: true });
+        cpSync(join(own, "icons"), join(outDir, "icons"), { recursive: true });
+      }
       const walk = (d: string): string[] =>
         readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)]));
       const template = readFileSync(join(__dirname, "app/src/sw.js"), "utf8");
@@ -39,12 +44,12 @@ export function appConfig(name: "app" | "school"): UserConfig {
   return {
     root: join(__dirname, name),
     base: home,
-    // Fonts and icons are the same for both.
+    // Fonts are the same for both.
     publicDir: join(__dirname, "app/public"),
     // The site's Tailwind setup doesn't apply here.
     css: { postcss: { plugins: [] } },
     define: { __BUILT__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
     build: { outDir, emptyOutDir: true, target: "es2020" },
-    plugins: [react(), serviceWorker(home, outDir, join(__dirname, name, "manifest.webmanifest"))],
+    plugins: [react(), serviceWorker(home, outDir, join(__dirname, name))],
   };
 }

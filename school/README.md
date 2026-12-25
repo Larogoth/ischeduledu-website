@@ -22,6 +22,7 @@ The master schedule maker at `ischeduledu.app/school/`. Principals build the who
 | `src/online.ts` | The short links made on this device. Kept apart from the school, so Undo and copies leave them alone |
 | `src/engine/hand.ts` | Staff link, coverage, duties, and what's happening right now |
 | `src/engine/poster.ts`, `table.ts`, `copy.ts` | Printed board, spreadsheet, and a copy to send to a helper |
+| `icons/`, `src/ui/logo.tsx` | The schoolhouse. Both are drawn from `src/ui/schoolhouse.ts`; run `node app/brand/logo.mjs` after changing it |
 | `src/guide.ts` | The eight steps. The website's guide page uses the same words |
 
 No student names go anywhere in here. It's for schools where a class of students moves through the day together, not for ones where every student has a schedule of their own.

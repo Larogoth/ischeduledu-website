@@ -24,13 +24,13 @@ const SIZES = {
 } as const;
 export type ShotName = keyof typeof SIZES;
 
-/** A picture of the app. scripts/shots.mjs takes them all; raise the -v number there and here when they change. */
+/** A picture of the app. scripts/shots.mjs takes them all; raise the number there and here when they change. */
 export function Shot({ name, alt, eager, className = "" }: { name: ShotName; alt: string; eager?: boolean; className?: string }) {
   const [w, h] = SIZES[name];
-  const wide = w === 1600;
+  const wide = w === 1600, v = name.startsWith("school-") ? "v2" : "v1";
   return (
-    <img className={`shot ${name.endsWith("-phone") ? "phone" : "wide"} ${className}`} src={`/shots/${name}-v1.webp`} alt={alt}
-      srcSet={wide ? `/shots/${name}-small-v1.webp 800w, /shots/${name}-v1.webp 1600w` : undefined} sizes={wide ? `(max-width: 860px) 92vw, ${name === "board-desktop" ? 980 : 760}px` : undefined}
+    <img className={`shot ${name.endsWith("-phone") ? "phone" : "wide"} ${className}`} src={`/shots/${name}-${v}.webp`} alt={alt}
+      srcSet={wide ? `/shots/${name}-small-${v}.webp 800w, /shots/${name}-${v}.webp 1600w` : undefined} sizes={wide ? `(max-width: 860px) 92vw, ${name === "board-desktop" ? 980 : 760}px` : undefined}
       width={w} height={h} loading={eager ? "eager" : "lazy"} decoding="async" />
   );
 }

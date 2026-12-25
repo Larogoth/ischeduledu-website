@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { go, useRoute } from "../../app/src/router";
 import { useData } from "../../app/src/store";
 import { Icon, type IconName } from "../../app/src/ui/bits";
-import { Logo } from "../../app/src/ui/clock";
 import { AskHost } from "../../app/src/ui/dialogs";
 import { Toasts } from "../../app/src/ui/toasts";
 import { setSample, useMaybeSchool, useSample, useSaveFailed } from "./store";
@@ -19,6 +18,7 @@ import { Special } from "./screens/Special";
 import { Spreadsheet } from "./screens/Spreadsheet";
 import { Start } from "./screens/Start";
 import { Teachers } from "./screens/Teachers";
+import { SchoolLogo } from "./ui/logo";
 
 const NAV: [string, IconName, string][] = [["/day", "today", "The day"], ["/classes", "list", "Classes"], ["/teachers", "people", "Teachers"], ["/schedule", "grid", "Schedule"], ["/hand", "share", "Hand out"]];
 /** Pages that belong to one of the five. */
@@ -63,7 +63,7 @@ export function App() {
     <>
       <div className={`shell school${school ? "" : " bare"}`}>
         <nav className="nav" aria-label="Main">
-          <a className="brand" href="#/start" aria-label="Home"><Logo /><span>iSchedul<b>EDU</b><small>{school?.name.trim() || "School"}</small></span></a>
+          <a className="brand" href="#/start" aria-label="Home"><SchoolLogo /><span>iSchedul<b>EDU</b><small>{school?.name.trim() || "School"}</small></span></a>
           {school && NAV.map(([to, icon, label]) => <a key={to} href={`#${to}`} aria-current={at === to ? "page" : undefined}><Icon name={icon} size={24} />{label}</a>)}
           <hr />
           {side("/guide", "help", "Guide")}

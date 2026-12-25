@@ -1,11 +1,11 @@
 import { go } from "../../../app/src/router";
 import { Icon, plural, type IconName } from "../../../app/src/ui/bits";
-import { Logo } from "../../../app/src/ui/clock";
 import { cleanSchool } from "../engine/clean";
 import { review } from "../engine/review";
 import { FOR, STEPS } from "../guide";
 import { open, setSample, setUi, useMaybeSchool, useSample, useUi } from "../store";
 import { Bad, Good } from "../ui/frame";
+import { SchoolLogo } from "../ui/logo";
 
 const WAYS: [string, IconName, string, string, () => void][] = [
   ["sheet", "grid", "Bring in our spreadsheet", "Paste it from Excel or Google Sheets. It finds clashes and makes everyone's own schedule.", () => go("/sheet")],
@@ -29,7 +29,7 @@ export function Start() {
   if (!s || sample) {
     return (
       <main className="page welcome school-welcome">
-        <Logo size={96} />
+        <SchoolLogo size={96} />
         <h1>Make your school's master schedule</h1>
         <p>Every teacher, every class, every period, on one board. When it's done, each teacher opens a link and has their own day in iSchedulEDU.</p>
         <Ways list={WAYS.filter(([id]) => !sample || id !== "sample")} />

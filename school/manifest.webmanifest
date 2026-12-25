@@ -12,9 +12,9 @@
   "theme_color": "#EAF3FA",
   "categories": ["education", "productivity"],
   "icons": [
-    { "src": "/school/icons/icon-192-v1.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/school/icons/icon-512-v1.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/school/icons/maskable-512-v1.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/school/icons/school-192-v1.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/school/icons/school-512-v1.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/school/icons/school-maskable-512-v1.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [{ "name": "Right now", "url": "/school/#/now" }]
 }
