@@ -178,7 +178,7 @@ input[type=checkbox] { accent-color: #17874B; }
 .school-board .free { display: grid; place-items: center; min-height: 48px; width: 100%; border-radius: 9px; border: 1.5px dashed var(--line); color: var(--dim); font-size: 14px; background: none; line-height: 1.15; text-align: center; padding: 4px 3px 1px; overflow-wrap: anywhere; }
 .school-board .free:is(.lunch, .fixed, .away) { border: 0; background: var(--sunk); } .school-board .free.away { font-size: 13px; }
 .school-board button.free:hover { border-color: var(--field); color: var(--ink); } .school-board .free.nothing { border-color: var(--field); }
-.school-board .free.gap { border: 0; } .school-board .free.yes { border: 0; background: #17723F; color: #fff; font-weight: 750; } .school-board .free.busy { border: 0; background: none; font-size: 13px; opacity: .8; }
+.school-board .free.gap { border: 0; } .school-board .free.yes { border: 0; background: #17723F; color: #fff; font-weight: 750; } .school-board .free.busy { border: 0; background: none; font-size: 13px; }
 /* These come last, because they change the sizes above. */
 @media (max-width: 1340px) { .school-board .slot { font-size: 14px; } .school-board .slot small { font-size: 12.5px; letter-spacing: -.01em; } .school-board .free { font-size: 13px; padding-inline: 1px; letter-spacing: -.01em; } .school-board thead th { font-size: 13.5px; padding-inline: 1px 0; letter-spacing: -.015em; } .school-board { min-width: calc(126px + var(--cols) * 78px); } .school-board :is(thead, tbody) th:first-child { width: 126px; padding-left: 12px; } .school-board thead small { font-size: 12.2px; letter-spacing: -.02em; white-space: nowrap; } }
 @media (min-width: 1100px) and (max-width: 1340px) { .school .school-board { min-width: 0; } }

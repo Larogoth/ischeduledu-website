@@ -150,7 +150,7 @@ export function Spreadsheet() {
       {!texts.some((t) => t.trim()) && (
         <section className="card stack">
           <h2>It can look something like this</h2>
-          <div className="scroll-x"><table className="sheet-look"><tbody>{EXAMPLE.map((r, y) => <tr key={y}>{r.map((c, x) => (y && x ? <td key={x}>{c}</td> : <th key={x}>{c}</th>))}</tr>)}</tbody></table></div>
+          <div className="scroll-x"><table className="sheet-look"><tbody>{EXAMPLE.map((r, y) => <tr key={y}>{r.map((c, x) => (y && x ? <td key={x}>{c}</td> : c ? <th key={x}>{c}</th> : <td key={x} />))}</tr>)}</tbody></table></div>
           <p>One row for each teacher or each class, and one column for each period. It doesn't need to match. Sideways is fine, and so is a tab or a table for each day, or a page for each teacher. You'll see how it was read before anything is made, and you can correct it.</p>
         </section>
       )}
