@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import { OnlineError, openShort, shortIn, shortLink, type Short } from "../engine/online";
 import { decodeShare } from "../engine/share";
+import { decodeStaff, isStaffLink, whoIn, type Pack } from "../engine/staff";
 import { formatRange } from "../engine/time";
 import type { Schedule } from "../engine/types";
-import { isApple, isInstalled } from "../pwa";
 import { replace } from "../router";
 import { saveSchedule, setDemo, toast, uniqueName, useData, useDemo } from "../store";
 import { Icon, Strip, hoursOf } from "../ui/bits";
-import { copyText } from "./Share";
+import { CopyForHome } from "./CopyForHome";
+import { Staff } from "./Staff";
 
 function Scanner({ onFound, onClose }: { onFound: (text: string) => void; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -84,17 +86,47 @@ export function Import({ query }: { query: string }) {
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState("");
   const [found, setFound] = useState<Schedule | null>(null);
+  const [staff, setStaff] = useState<Pack | null>(null);
+  const [short, setShort] = useState<Short | null>(null);
+  const [opening, setOpening] = useState(false);
+  const [again, setAgain] = useState(false);
+  const turn = useRef(0);
+  useEffect(() => () => { turn.current++; }, []);
+  /** Gets what a school put online behind its short link. */
+  const fetchShort = async (s: Short) => {
+    const mine = ++turn.current;
+    setShort(s);
+    setOpening(true);
+    setError("");
+    setAgain(false);
+    try {
+      const pack = decodeStaff(await openShort(s.code));
+      if (mine === turn.current) setStaff(pack);
+    } catch (e) {
+      if (mine !== turn.current) return;
+      setError((e as Error).message);
+      setAgain(e instanceof OnlineError && e.again);
+    }
+    setOpening(false);
+  };
   const read = (t: string) => {
     setScanning(false);
+    setAgain(false);
     try {
-      setFound(decodeShare(t));
+      const code = isStaffLink(t) ? null : shortIn(t);
+      if (code) return void fetchShort(code);
+      setShort(null);
+      if (isStaffLink(t)) setStaff(decodeStaff(t));
+      else if (/^s=|\/s\/?#/.test(t)) throw new Error("Part of that link is missing. It should end in 8 letters and numbers, like k7pm-2qxd.");
+      else if (/[?&#\s]copy=/.test(t)) throw new Error("That's a copy of a whole school. Open it in the schedule maker at ischeduledu.app/school.");
+      else setFound(decodeShare(t));
       setError("");
     } catch (e) {
       setError((e as Error).message);
     }
   };
   useEffect(() => {
-    if (handed) { read(handed); handed = null; } else if (query.includes("data=")) read(query);
+    if (handed) { read(handed); handed = null; } else if (query.includes("data=") || query.startsWith("s=") || isStaffLink(query)) read(query);
   }, [query]);
   const open = async (file?: File) => {
     if (!file) return;
@@ -105,6 +137,8 @@ export function Import({ query }: { query: string }) {
     }
   };
 
+  if (staff) return <Staff pack={staff} first={short ? whoIn(staff, short.who) : -1} link={short ? shortLink(short) : undefined} onClose={() => { setStaff(null); replace("/schedules"); }} />;
+  if (opening) return <main className="page narrow"><header className="page-head"><h1>Getting your schedule</h1></header><p className="dim" role="status">This takes a few seconds.</p></main>;
   if (found) {
     const same = schedules.some((s) => s.name.toLowerCase() === found.name.toLowerCase());
     return (
@@ -117,9 +151,7 @@ export function Import({ query }: { query: string }) {
           <button className="btn primary" onClick={() => { if (demo) setDemo(false); const s = saveSchedule(found); toast(`Added ${s.name}`); replace(`/schedules/${s.id}`); }}>Add to my schedules</button>
           <button className="btn" onClick={() => { setFound(null); replace("/schedules"); }}>Not now</button>
         </div>
-        {isApple() && !isInstalled() && (
-          <p className="dim">Using iSchedulEDU from your Home Screen? It keeps its own schedules. <button className="linkish" onClick={() => copyText(location.href, "Link")}>Copy this link</button> and paste it into Import there.</p>
-        )}
+        <CopyForHome />
       </main>
     );
   }
@@ -128,6 +160,7 @@ export function Import({ query }: { query: string }) {
       <a className="back" href="#/schedules"><Icon name="left" size={18} />Schedules</a>
       <header className="page-head"><h1>Import a schedule</h1></header>
       {error && <p className="note bad" role="alert"><Icon name="warn" size={18} />{error}</p>}
+      {again && short && <button className="btn primary" onClick={() => void fetchShort(short)}>Try again</button>}
       <section className="card stack">
         <h2>Scan a code</h2>
         {scanning ? <Scanner onFound={read} onClose={() => setScanning(false)} /> : (
@@ -138,8 +171,8 @@ export function Import({ query }: { query: string }) {
         )}
       </section>
       <form className="card stack" onSubmit={(e) => { e.preventDefault(); read(text); }}>
-        <h2>Paste a link</h2>
-        <div className="paste"><input value={text} onChange={(e) => setText(e.target.value)} aria-label="Schedule link" placeholder="https://ischeduledu.app/import?…" /><button className="btn" disabled={!text.trim()}>Open</button></div>
+        <h2>Paste or type a link</h2>
+        <div className="paste"><input value={text} onChange={(e) => setText(e.target.value)} aria-label="Schedule link" placeholder="ischeduledu.app/…" /><button className="btn" disabled={!text.trim()}>Open</button></div>
       </form>
       <section className="card stack">
         <h2>Open a file</h2>

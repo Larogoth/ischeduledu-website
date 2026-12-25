@@ -1,13 +1,6 @@
-import type { ReactNode } from "react";
 import { OpenApp, Shot } from "../ui/bits";
 import { Layout } from "../ui/Layout";
-
-const Part = ({ id, title, lead, shot, children }: { id: string; title: string; lead: string; shot: ReactNode; children: ReactNode }) => (
-  <section className="part" aria-labelledby={id}>
-    <div><h2 id={id}>{title}</h2><p>{lead}</p><ul>{children}</ul></div>
-    {shot}
-  </section>
-);
+import { Part } from "../ui/Part";
 
 export default function Features() {
   return (
@@ -48,6 +41,11 @@ export default function Features() {
           <li><b>Works offline</b> after the first visit.</li>
           <li><b>Backups.</b> Save one file to move everything to another device.</li>
           <li><b>Light and dark,</b> and a 12 or 24 hour clock.</li>
+        </Part>
+        <Part id="school" title="Make one for the whole school" lead="For principals. Bring in the spreadsheet or start from nothing, and give every teacher their own day by link." shot={<Shot name="school-board-desktop" alt="One board with a row for every teacher in a K-8 school" />}>
+          <li><b>Clashes</b> in the schedule are found for you.</li>
+          <li><b>For elementary and middle schools,</b> where a class moves through the day together.</li>
+          <li><a href="/master-schedule/">See the master schedule maker</a></li>
         </Part>
       </div>
     </Layout>

@@ -18,6 +18,7 @@ const MORE: [string, ReactNode][] = [
   ["Can I give one class more time?", "Yes. Make the equal schedule first, then press Edit and change any start or end time. Turn on Move later classes too if the rest of the day should shift with it."],
   ["What if only today is different?", "On Today, press Change today. Pick a late start or early release, add an assembly, or skip a class. Only that date changes."],
   ["Can I save schedules for delays and early release?", "Yes. Save as many as you like, then use Change today and choose Another schedule when the day comes."],
+  ["Can it make a schedule for the whole school?", <p>Yes, for elementary and middle schools. The <a href="/master-schedule/">master schedule maker</a> is its own page for principals. Each teacher gets their own day from it by link.</p>],
   ["Does it handle A/B days?", <p>Yes, and cycles up to eight letters. Turn on <B>Rotating days</B> in Calendar. The <a href="/rotating-schedule-guide/">A/B day guide</a> shows each step.</p>],
 ];
 const MOVE: [string, ReactNode][] = [

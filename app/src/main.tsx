@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { keepBellsInStep } from "./push";
 import { registerWorker } from "./pwa";
+import { shortIn, shortLink } from "./engine/online";
 import { startRinger } from "./ring";
 import { go } from "./router";
 import { handOver } from "./screens/Import";
@@ -10,10 +11,14 @@ import "./styles.css";
 
 // Something shared to the installed app arrives as ?text=…&url=…
 const shared = new URLSearchParams(location.search);
-const link = [shared.get("url"), shared.get("text"), shared.get("title")].find((t) => t?.includes("data="));
-if (link) {
+const link = [shared.get("url"), shared.get("text"), shared.get("title")].find((t) => t && /(data|school)=/.test(t));
+const short = [...shared.values()].find((t) => /\/s\/?#/.test(t) && shortIn(t));
+if (short) {
   history.replaceState(null, "", location.pathname);
-  go(`/import?${link.slice(link.indexOf("data="))}`);
+  go(`/import?s=${shortLink(shortIn(short)!).split("#")[1]}`);
+} else if (link) {
+  history.replaceState(null, "", location.pathname);
+  go(`/import?${link.slice(link.search(/(data|school)=/))}`);
 }
 
 type Launch = { setConsumer(f: (p: { files: { getFile(): Promise<File> }[] }) => void): void };

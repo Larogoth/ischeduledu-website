@@ -47,7 +47,7 @@ async function moveTo(v: string) {
     if (reg && (!ok || sessionStorage.getItem("updating") === v)) {
       await newest(); // only with the internet there to load it from
       await reg.unregister();
-      for (const k of await caches.keys()) if (k.startsWith("app-")) await caches.delete(k);
+      for (const k of await caches.keys()) if (k.startsWith(`${import.meta.env.BASE_URL.slice(1, -1)}-`)) await caches.delete(k);
     }
     sessionStorage.setItem("updating", v);
   } catch { /* the reload below is still worth trying */ }

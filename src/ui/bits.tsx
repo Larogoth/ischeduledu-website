@@ -20,6 +20,7 @@ const SIZES = {
   "today-desktop": [1600, 1000], "board-desktop": [1600, 900], "calendar-desktop": [1600, 1000], "week-desktop": [1600, 1000],
   "build-desktop": [1600, 1200], "editor-desktop": [1600, 1000], "change-dialog": [1600, 1280], "change-dialog-assembly": [1600, 1280],
   "today-phone": [780, 1688], "change-phone": [780, 1688], "share-phone": [780, 1688], "shared-phone": [780, 1688],
+  "school-board-desktop": [1600, 1200], "school-move-desktop": [1600, 1200], "school-guide-desktop": [1600, 1000], "school-now-desktop": [1600, 1000], "school-sheet-desktop": [1600, 1200], "school-staff-phone": [780, 1688],
 } as const;
 export type ShotName = keyof typeof SIZES;
 

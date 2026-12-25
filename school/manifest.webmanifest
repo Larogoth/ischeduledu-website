@@ -1,0 +1,20 @@
+{
+  "id": "/school/",
+  "name": "iSchedulEDU School",
+  "short_name": "EDU School",
+  "description": "Make a master schedule for a whole elementary or middle school, check it for clashes, and hand each teacher their own day.",
+  "lang": "en-US",
+  "dir": "ltr",
+  "start_url": "/school/",
+  "scope": "/school/",
+  "display": "standalone",
+  "background_color": "#EAF3FA",
+  "theme_color": "#EAF3FA",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/school/icons/icon-192-v1.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/school/icons/icon-512-v1.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/school/icons/maskable-512-v1.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Right now", "url": "/school/#/now" }]
+}

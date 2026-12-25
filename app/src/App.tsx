@@ -3,7 +3,7 @@ import { MOVED } from "./engine/defaults";
 import { formatTime } from "./engine/time";
 import { stopRinging, useRinging } from "./ring";
 import { go, replace, useRoute } from "./router";
-import { dismissToast, setDemo, toast, useData, useDemo, useSaveFailed, useToasts } from "./store";
+import { setDemo, toast, useData, useDemo, useSaveFailed } from "./store";
 import { Board } from "./screens/Board";
 import { Builder } from "./screens/Builder";
 import { Calendar } from "./screens/Calendar";
@@ -17,6 +17,7 @@ import { Icon, type IconName } from "./ui/bits";
 import { Logo } from "./ui/clock";
 import { AskHost } from "./ui/dialogs";
 import { LiveTitle, NavNow } from "./ui/live";
+import { Toasts } from "./ui/toasts";
 
 const NAV: [string, IconName, string][] = [["/today", "today", "Today"], ["/calendar", "calendar", "Calendar"], ["/schedules", "list", "Schedules"], ["/settings", "gear", "Settings"]];
 const IS_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -61,20 +62,6 @@ function Ringing() {
         <button className="btn primary big" autoFocus onClick={stopRinging}>Stop</button>
       </div>
     </dialog>
-  );
-}
-
-function Toasts() {
-  return (
-    <div className="toasts" role="status">
-      {useToasts().map((t) => (
-        <div key={t.id} className="toast">
-          <span>{t.text}</span>
-          {t.action && <button onClick={() => { dismissToast(t.id); t.action!.run(); }}>{t.action.label}</button>}
-          {t.sticky && <button className="icon-btn" aria-label="Later" onClick={() => dismissToast(t.id)}><Icon name="x" size={18} /></button>}
-        </div>
-      ))}
-    </div>
   );
 }
 

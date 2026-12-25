@@ -226,6 +226,7 @@ main > .hero + .wrap { margin-top: 0; }
 .also u { color: var(--link); white-space: nowrap; }
 .article h1, .parts h1, .guides h1, .lost h1, .shared h1 { font-size: clamp(38px, 5.6vw, 64px); line-height: 1.02; letter-spacing: -.03em; font-weight: 850; }
 .article h2 { font-size: clamp(24px, 3vw, 31px); margin: 1.7em 0 .5em; }
+.article > h3 { font-size: 21px; margin: 1.6em 0 .2em; }
 .article > :is(p, ul, ol, dl) { margin-top: 1em; }
 .article > ul { display: grid; gap: 9px; }
 .article > ul > li { padding-left: 24px; position: relative; }
@@ -267,6 +268,18 @@ main > .parts, main > .guides, main > .lost, main > .shared { margin-top: clamp(
 .part li { border-top: 1.5px solid var(--line); padding-top: 12px; }
 .part .shot.wide { border: 1px solid var(--line); }
 @media (max-width: 860px) { .part { grid-template-columns: minmax(0, 1fr); } }
+
+.part.plain { grid-template-columns: minmax(0, 1fr); } .part.plain .btn { margin-top: 4px; }
+.parts > header .small { max-width: 62ch; }
+
+/* how to make a master schedule */
+.guide-part h2 { display: flex; align-items: center; gap: 14px; }
+.guide-part h2 i { flex: none; font-style: normal; font-size: 19px; width: 38px; height: 38px; border-radius: 11px; background: var(--sky); color: var(--ink); display: grid; place-items: center; padding-top: 3px; }
+.guide-part h3 { font-size: 17px; margin: 1.1em 0 .5em; }
+.guide-part > p { margin-top: .9em; }
+.guide-part ul { display: grid; gap: 7px; }
+.guide-part li { padding-left: 24px; position: relative; }
+.guide-part li::before { content: ""; position: absolute; left: 0; top: .42em; width: 12px; height: 12px; border-radius: 3.5px; border: 2px solid var(--dim); }
 
 /* guides */
 .guides { display: grid; gap: 52px; }

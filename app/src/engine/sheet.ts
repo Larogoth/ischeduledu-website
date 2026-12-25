@@ -10,7 +10,7 @@ import type { Block, Schedule } from "./types";
 // a PDF, the browser's print page, or a picture. Points, from the top left of a US Letter page.
 
 export const PAGE = { w: 612, h: 792 };
-const INK = "#16182B", SKY = "#A9DDFF", BUS = "#FFD02E", RED = "#E5342B", LEAF = "#1E9E5A", DIM = "#454A5E", LINE = "#CDD2DC";
+export const INK = "#16182B", SKY = "#A9DDFF", BUS = "#FFD02E", RED = "#E5342B", LEAF = "#1E9E5A", DIM = "#454A5E", LINE = "#CDD2DC";
 
 export interface Look { fill?: string; stroke?: string; width?: number }
 export interface Pen {
@@ -31,7 +31,7 @@ export const measure = (str: string, size: number, bold = false) =>
   ([...str].reduce((w, c) => w + ((bold ? BOLD : BODY)[winCode(c) - 32] || (c.codePointAt(0)! > 0x2e80 ? 1200 : 640)), 0) * size) / 1000;
 
 const n = (v: number) => +v.toFixed(2);
-const box = (x: number, y: number, w: number, h: number) => `M${n(x)} ${n(y)}L${n(x + w)} ${n(y)}L${n(x + w)} ${n(y + h)}L${n(x)} ${n(y + h)}Z`;
+export const box = (x: number, y: number, w: number, h: number) => `M${n(x)} ${n(y)}L${n(x + w)} ${n(y)}L${n(x + w)} ${n(y + h)}L${n(x)} ${n(y + h)}Z`;
 /** A point at a clock angle: 0 is 12 o'clock. */
 const at = (cx: number, cy: number, r: number, deg: number) => { const a = (deg * Math.PI) / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)] as const; };
 const arc = (cx: number, cy: number, r: number, from: number, to: number) => {
@@ -48,7 +48,7 @@ const arc = (cx: number, cy: number, r: number, from: number, to: number) => {
 };
 const circle = (cx: number, cy: number, r: number) => `M${n(cx)} ${n(cy - r)}${arc(cx, cy, r, 0, 360)}Z`;
 const sector = (cx: number, cy: number, r: number, from: number, to: number) => { const [x, y] = at(cx, cy, r, from); return `M${n(cx)} ${n(cy)}L${n(x)} ${n(y)}${arc(cx, cy, r, from, to)}Z`; };
-const round = (x: number, y: number, w: number, h: number, r: number) => {
+export const round = (x: number, y: number, w: number, h: number, r: number) => {
   const k = r * 0.4477;
   return `M${x + r} ${y}L${x + w - r} ${y}C${x + w - k} ${y} ${x + w} ${y + k} ${x + w} ${y + r}L${x + w} ${y + h - r}C${x + w} ${y + h - k} ${x + w - k} ${y + h} ${x + w - r} ${y + h}L${x + r} ${y + h}C${x + k} ${y + h} ${x} ${y + h - k} ${x} ${y + h - r}L${x} ${y + r}C${x} ${y + k} ${x + k} ${y} ${x + r} ${y}Z`;
 };
@@ -90,7 +90,7 @@ function appleClock(pen: Pen, cx: number, cy: number, r: number, first: Block) {
   clock(pen, cx, cy, r * 0.87, first, true);
 }
 
-function logo(pen: Pen, x: number, y: number, size: number) {
+export function logo(pen: Pen, x: number, y: number, size: number) {
   const k = size / 512;
   const p = (d: string) => place(d, x, y, k);
   pen.shape(p("M258 172C254 138 262 104 288 82"), { stroke: INK, width: 22 * k });

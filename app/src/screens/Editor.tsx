@@ -138,7 +138,7 @@ export function Editor({ title, name: name0, blocks: blocks0, id, onSave, back, 
 export function EditSchedule({ s }: { s?: Schedule }) {
   return (
     <Editor title={s ? "Edit schedule" : "New schedule"} name={s?.name ?? ""} blocks={s?.blocks ?? []} id={s?.id} back={s ? `/schedules/${s.id}` : "/schedules"}
-      onSave={(name, blocks) => { const x = saveSchedule({ id: s?.id ?? uid(), name, blocks }); toast(`Saved ${x.name}`); replace(`/schedules/${x.id}`); }} />
+      onSave={(name, blocks) => { const x = saveSchedule({ ...s, id: s?.id ?? uid(), name, blocks }); toast(`Saved ${x.name}`); replace(`/schedules/${x.id}`); }} />
   );
 }
 

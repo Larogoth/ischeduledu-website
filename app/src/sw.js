@@ -1,9 +1,11 @@
 // Works offline by keeping the whole app on the device. VERSION and FILES are filled in at build
-// time (see vite.app.config.ts), so every deploy is a new worker and people get offered the update.
+// time (see vite.shared.ts), so every deploy is a new worker and people get offered the update.
 const VERSION = "__VERSION__";
 const FILES = __FILES__;
-const CACHE = `app-${VERSION}`;
-const HOME = "/app/";
+const HOME = "__HOME__";
+/** The app and the school schedule maker each keep their own copies: "app-…" and "school-…". */
+const KIND = `${HOME.slice(1, -1)}-`;
+const CACHE = KIND + VERSION;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))));
@@ -11,7 +13,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith("app-") && k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith(KIND) && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
