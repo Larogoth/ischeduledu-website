@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { ask } from "./ui/dialogs";
 
-const read = () => location.hash.replace(/^#/, "") || "/today";
+const START = import.meta.env.BASE_URL === "/school/" ? "/start" : "/today";
+const read = () => location.hash.replace(/^#/, "") || START;
 let current = read();
 let dirty: (() => boolean) | null = null;
 const listeners = new Set<() => void>();

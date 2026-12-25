@@ -1,5 +1,7 @@
 import { attempt } from "./solve";
-import { classSlots, groupsIn, look, type Grade, type School } from "./types";
+import { busyWith } from "./hand";
+import { openFor } from "./move";
+import { classSlots, groupsIn, look, slotsOf, type Grade, type Lesson, type School } from "./types";
 
 // When everything can't fit, these are the changes a scheduler would try. Each one is tested before it's
 // suggested, so "this would make it fit" is always true.
@@ -68,4 +70,26 @@ export function fill(s: School, g: Grade): { open: number; used: number; classes
   const special = g.specials.slots.length * s.days;
   const classes = groupsIn(s, g.id).map((c) => ({ group: c.id, used: special + g.needs.filter((n) => !n.only.length || n.only.includes(c.id)).reduce((sum, n) => sum + Math.min(n.days, s.days) * n.len, 0) }));
   return { open, used: Math.max(0, special, ...classes.map((c) => c.used)), classes };
+}
+
+/** Why one lesson has no time, in words. Only says what it has checked. */
+export function whyStuck(s: School, l: Lesson): string {
+  const k = look(s);
+  const g = k.group.get(l.groups[0] ?? ""), grade = g && k.grade.get(g.grade);
+  if (!g || !grade) return "";
+  const f = fill(s, grade);
+  const per = s.cycle === "same" ? "a day" : s.cycle === "week" ? "a week" : "in the cycle";
+  if (f.used > f.open) return `${grade.name} takes ${f.used} periods ${per}, and its day only has room for ${f.open}.`;
+  if (!l.teachers.length) return "Nobody who can teach it has time left.";
+  const days = Array.from({ length: s.days }, (_, d) => d);
+  const open = days.map((d) => openFor(s, g.id, d));
+  const runs = (d: number) => open[d].filter((x) => { const run = slotsOf(s, { slot: x.id, len: l.len }); return run.length === l.len && run.every((y) => open[d].some((z) => z.id === y.id)); });
+  if (l.len > 1 && !days.some((d) => runs(d).length)) return `It's a double period, and ${g.name} doesn't have two periods in a row left.`;
+  const people = l.teachers.map((t) => k.teacher.get(t)!).filter(Boolean);
+  const spots = days.flatMap((d) => runs(d).map((x) => ({ d, x })));
+  if (!spots.length) return `${g.name} has no open periods left.`;
+  const names = [...new Set(spots.map(({ x }) => x.name))];
+  const when = names.length > 3 ? `${names.length} different periods` : names.length < 3 ? names.join(" and ") : `${names[0]}, ${names[1]} and ${names[2]}`;
+  const busy = spots.every(({ d, x }) => people.some((t) => busyWith(s, t, d, slotsOf(s, { slot: x.id, len: l.len })[l.len - 1]) || busyWith(s, t, d, x)));
+  return `${g.name} is still open in ${when}, but ${people.map((t) => t.name).join(" or ")} ${busy ? "is busy then" : "needs that time for lunch, planning or another class"}.`;
 }

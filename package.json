@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run site:build && npm run app:build",
+    "build": "npm run site:build && npm run app:build && npm run school:build",
     "build:dev": "vite build --mode development",
     "build:netlify": "npm run build",
     "lint": "eslint .",
@@ -13,6 +13,9 @@
     "app:dev": "vite --config vite.app.config.ts",
     "app:build": "vite build --config vite.app.config.ts",
     "app:test": "vitest run --root app && tsc -p app/tsconfig.json && tsc -p tsconfig.app.json",
+    "school:dev": "vite --config vite.school.config.ts",
+    "school:build": "vite build --config vite.school.config.ts",
+    "school:test": "vitest run --root school && tsc -p school/tsconfig.json",
     "site:build": "vite build && vite build --ssr src/server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "site:shots": "node scripts/shots.mjs"
   },

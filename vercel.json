@@ -40,6 +40,10 @@
       "destination": "/app/index.html"
     },
     {
+      "source": "/school/(.*)",
+      "destination": "/school/index.html"
+    },
+    {
       "source": "/import",
       "destination": "/shared.html"
     },

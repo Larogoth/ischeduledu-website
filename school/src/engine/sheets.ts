@@ -136,3 +136,6 @@ export function fromExcel(file: Uint8Array): Page[] {
   if (!pages.length) throw new Error("That spreadsheet is empty.");
   return pages;
 }
+
+/** Back to tabs, the way a copied sheet looks, so it can be corrected by hand. */
+export const toText = (g: Grid) => g.map((r) => r.map((c) => (/["\n\t]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join("\t")).join("\n");

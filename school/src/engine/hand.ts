@@ -1,9 +1,10 @@
-import type { Entry, Pack, Person, Plan, What } from "../../../app/src/engine/staff";
+import { blocksOf, daysLabel, painter, type Entry, type Pack, type Person, type Plan, type What } from "../../../app/src/engine/staff";
+import type { Schedule } from "../../../app/src/engine/types";
 import { formatRange } from "../../../app/src/engine/time";
 import { classDay, dutiesOf, teacherDay, type Part } from "./days";
 import { lunchOf } from "./review";
 import { onDay } from "./special";
-import { dayNames, has, isAway, look, nameOf, overlap, slotsOf, spanOf, type Duty, type Group, type Lesson, type School, type Teacher } from "./types";
+import { allDays, dayNames, has, isAway, look, nameOf, overlap, shortDays, slotsOf, spanOf, type Duty, type Group, type Lesson, type School, type Teacher } from "./types";
 
 // What leaves the school's schedule: each person's days for the staff link, who covers for someone who is
 // out, and who gets which duty.
@@ -129,4 +130,23 @@ export function nowIn(s: School, day: number, t: number): { classes: Here[]; fre
     }),
     free: s.teachers.filter((x) => teacherDay(s, x, day).some((p) => p.kind === "planning" && at(p))),
   };
+}
+
+/**
+ * A person's or class's usual days for paper. When only the names change from day to day, they share one
+ * page: "Mon Art, Tue Music". Otherwise there's a page for each kind of day.
+ */
+export function pagesOf(p: Pack, person: Person): { schedule: Schedule; label: string }[] {
+  const plans = person.plans.filter((x) => !x.kind);
+  const shape = (x: Plan) => x.entries.map((e) => `${e.start}-${e.end}${e.what === "duty" ? "d" : ""}`).join();
+  const make = (entries: Entry[], label: string) => ({ label, schedule: { id: person.name + label, name: [person.name, label].filter(Boolean).join(", "), blocks: blocksOf(entries, painter(), (i) => String(i)) } });
+  if (plans.length > 1 && plans.reduce((m, x) => m | x.days, 0) === allDays({ days: p.days }) && plans.every((x) => shape(x) === shape(plans[0]))) {
+    const short = shortDays({ cycle: p.cycle, days: p.days });
+    return [make(plans[0].entries.map((e, i) => {
+      const by = new Map<string, number[]>();
+      short.forEach((_, d) => { const x = plans.find((y) => has(y.days, d))!.entries[i].name; by.set(x, [...(by.get(x) ?? []), d]); });
+      return by.size === 1 ? e : { ...e, name: [...by].map(([name, days]) => `${days.map((d) => short[d]).join("/")} ${name.replace(/, [^,]+$/, "")}`).join(", ") };
+    }), "")];
+  }
+  return plans.map((x) => make(x.entries, daysLabel(p, x.days)));
 }

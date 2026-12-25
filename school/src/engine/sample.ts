@@ -71,3 +71,6 @@ export function middleSchool(): School {
     lessons: [], duties: [], specialDays: [], ticks: [],
   };
 }
+
+/** A try that turned out well, so the sample opens right away and looks the same each time. */
+export const SAMPLE_SEED = 128;

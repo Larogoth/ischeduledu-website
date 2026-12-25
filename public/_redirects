@@ -3,6 +3,9 @@
 # The web app (see app/README.md)
 /app/*                /app/index.html   200
 
+# The school schedule maker (see school/README.md)
+/school/*             /school/index.html 200
+
 # Shared schedules. The iPhone app and every code already printed use this address.
 /import               /shared.html      200
 /import/*             /shared.html      200
