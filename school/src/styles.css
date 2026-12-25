@@ -168,8 +168,6 @@ input[type=checkbox] { accent-color: #17874B; }
 .school-board th small { display: block; font-weight: 500; font-size: 13px; color: var(--dim); }
 .school-board thead th { vertical-align: bottom; }
 .school-board :is(thead, tbody) th:first-child { width: 146px; position: sticky; left: 0; z-index: 2; background: var(--card); padding-left: 15px; }
-@media (max-width: 1250px) { .school-board .slot { font-size: 14px; } .school-board .slot small { font-size: 12.5px; letter-spacing: -.01em; } .school-board .free { font-size: 13px; padding-inline: 1px; letter-spacing: -.01em; } .school-board thead th { font-size: 14px; padding-inline: 2px; letter-spacing: -.01em; } .school-board thead small { font-size: 12.5px; } }
-@media (max-width: 560px) { .school-board { min-width: calc(100px + var(--cols) * 86px); } .school-board :is(thead, tbody) th:first-child { width: 100px; padding-left: 11px; } }
 .school-board td { padding: 0; height: 1px; vertical-align: top; }
 .school-board td > div { height: 100%; min-height: 48px; display: grid; gap: 3px; }
 .slot { position: relative; width: 100%; border: 0; border-radius: 9px; color: #16182B; font-weight: 800; font-size: 15px; line-height: 1.12; padding: 6px 4px 3px; min-height: 48px; overflow: hidden; overflow-wrap: anywhere; }
@@ -181,6 +179,10 @@ input[type=checkbox] { accent-color: #17874B; }
 .school-board .free:is(.lunch, .fixed, .away) { border: 0; background: var(--sunk); } .school-board .free.away { font-size: 13px; }
 .school-board button.free:hover { border-color: var(--field); color: var(--ink); } .school-board .free.nothing { border-color: var(--field); }
 .school-board .free.gap { border: 0; } .school-board .free.yes { border: 0; background: #17723F; color: #fff; font-weight: 750; } .school-board .free.busy { border: 0; background: none; font-size: 13px; opacity: .8; }
+/* These come last, because they change the sizes above. */
+@media (max-width: 1340px) { .school-board .slot { font-size: 14px; } .school-board .slot small { font-size: 12.5px; letter-spacing: -.01em; } .school-board .free { font-size: 13px; padding-inline: 1px; letter-spacing: -.01em; } .school-board thead th { font-size: 13.5px; padding-inline: 1px 0; letter-spacing: -.015em; } .school-board { min-width: calc(126px + var(--cols) * 78px); } .school-board :is(thead, tbody) th:first-child { width: 126px; padding-left: 12px; } .school-board thead small { font-size: 12.2px; letter-spacing: -.02em; white-space: nowrap; } }
+@media (min-width: 1100px) and (max-width: 1340px) { .school .school-board { min-width: 0; } }
+@media (max-width: 560px) { .school-board { min-width: calc(100px + var(--cols) * 86px); } .school-board :is(thead, tbody) th:first-child { width: 100px; padding-left: 11px; } }
 /* It stays at the bottom, so the board and the class that was tapped are still in view. */
 .lesson-panel { position: sticky; z-index: 10; bottom: 16px; max-height: min(54dvh, 520px); overflow-y: auto; box-shadow: 0 0 0 3px var(--ink), 0 14px 44px -6px rgb(14 15 28 / .5); }
 .lesson-panel .card-head { position: sticky; top: -20px; z-index: 1; background: var(--card); margin: -20px 0 0; padding: 14px 0 6px; flex-wrap: nowrap; }

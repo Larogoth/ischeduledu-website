@@ -268,6 +268,18 @@ main > .parts, main > .guides, main > .lost, main > .shared { margin-top: clamp(
 .part .shot.wide { border: 1px solid var(--line); }
 @media (max-width: 860px) { .part { grid-template-columns: minmax(0, 1fr); } }
 
+.part.plain { grid-template-columns: minmax(0, 1fr); } .part.plain .btn { margin-top: 4px; }
+.parts > header .small { max-width: 62ch; }
+
+/* how to make a master schedule */
+.guide-part h2 { display: flex; align-items: center; gap: 14px; }
+.guide-part h2 i { flex: none; font-style: normal; font-size: 19px; width: 38px; height: 38px; border-radius: 11px; background: var(--sky); color: var(--ink); display: grid; place-items: center; padding-top: 3px; }
+.guide-part h3 { font-size: 17px; margin: 1.1em 0 .5em; }
+.guide-part > p { margin-top: .9em; }
+.guide-part ul { display: grid; gap: 7px; }
+.guide-part li { padding-left: 24px; position: relative; }
+.guide-part li::before { content: ""; position: absolute; left: 0; top: .42em; width: 12px; height: 12px; border-radius: 3.5px; border: 2px solid var(--dim); }
+
 /* guides */
 .guides { display: grid; gap: 52px; }
 .guides header { display: grid; gap: 14px; }

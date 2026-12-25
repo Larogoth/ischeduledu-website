@@ -28,7 +28,7 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
           </div>
           <nav aria-label="Site"><h2>Site</h2><a href="/app/">Open the app</a>{links}<a href="/privacy-policy/">Privacy</a></nav>
           <nav aria-label="What it does"><h2>What it does</h2>
-            <a href="/emergency-scheduling/">Two-hour delay schedules</a><a href="/classroom-display/">Classroom timer</a><a href="/equal-time-planning/">Equal time for every class</a><a href="/shareable-plans/">Sharing with a sub</a>
+            <a href="/emergency-scheduling/">Two-hour delay schedules</a><a href="/classroom-display/">Classroom timer</a><a href="/equal-time-planning/">Equal time for every class</a><a href="/shareable-plans/">Sharing with a sub</a><a href="/master-schedule/">Master schedules for schools</a>
           </nav>
           <nav aria-label="Contact"><h2>Say hello</h2><a href={`mailto:${EMAIL}`}>Email me</a>{SOCIAL.map(([t, to]) => <a key={t} href={to} target="_blank" rel="noopener">{t}</a>)}</nav>
         </div>
@@ -38,8 +38,10 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
 }
 
 /** The frame for every page that is mostly reading. */
-export function Article({ path, title, lead, children, next, photo }: {
+export function Article({ path, title, lead, children, next, photo, start }: {
   path: string; title: string; lead: ReactNode; children: ReactNode; next?: [string, string][]; photo?: ReactNode;
+  /** What to open at the end, when it isn't the app. */
+  start?: { title: string; text: string; to: string; go: string };
 }) {
   return (
     <Layout path={path}>
@@ -47,8 +49,8 @@ export function Article({ path, title, lead, children, next, photo }: {
         <header className={photo ? "with-photo" : undefined}>{photo}<div><h1>{title}</h1><p className="lead">{lead}</p></div></header>
         {children}
         <div className="after">
-          <div><h2>Ready when the day isn't</h2><p>Free on any phone, tablet or computer. No account.</p></div>
-          <OpenApp />
+          <div><h2>{start?.title ?? "Ready when the day isn't"}</h2><p>{start?.text ?? "Free on any phone, tablet or computer. No account."}</p></div>
+          {start ? <a className="btn primary" href={start.to}>{start.go}</a> : <OpenApp />}
         </div>
         {next && <nav className="next" aria-label="Read next"><h2>Read next</h2>{next.map(([t, to]) => <a key={to} href={to}>{t}</a>)}</nav>}
       </article>

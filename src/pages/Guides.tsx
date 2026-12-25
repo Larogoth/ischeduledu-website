@@ -7,6 +7,7 @@ const HOW: [string, string, string][] = [
   ["Set up A/B days", "/rotating-schedule-guide/", "Rotations up to eight letters, with holidays."],
   ["Show a countdown on the projector", "/classroom-display/", "A classroom timer that follows your bells."],
   ["Share with a sub, a team or the office", "/shareable-plans/", "Links, codes, paper and PDF."],
+  ["Make a master schedule for a whole school", "/master-schedule-guide/", "Eight steps for principals, in the order that works."],
 ];
 
 export default function Guides() {

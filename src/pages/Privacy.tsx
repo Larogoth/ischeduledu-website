@@ -15,6 +15,9 @@ export default function Privacy() {
         <li><b>Notifications</b> are shown only if you allow them.</li>
       </ul>
       <p>To delete everything, go to Settings and press Erase everything, or clear this site's data in your browser. Backups you saved are ordinary files, so delete those yourself.</p>
+      <h2>The master schedule maker</h2>
+      <p>This covers ischeduledu.app/school. A school's schedule, with its teachers' names, is saved in the browser on the device where it was made. It isn't sent to us, and there's no account, no analytics and no ads. It never asks for students' names. A spreadsheet you bring in is read on your device. To delete it all, open More and press Start over.</p>
+      <p>The link for staff holds everyone's schedule: teachers' names, classes, rooms and times. Anyone with the link can read it, so send it the way you'd send the schedule itself.</p>
       <h2>Schedules you share</h2>
       <p>A shared link or code contains the schedule: its name, class names, times and colors. Anyone with the link can read it. When someone opens the link, it goes to the company that hosts this website so the page can load, and it may appear in their server records for a time. We leave the schedule out of our website statistics. Please don't put student names in a schedule.</p>
       <h2>This website</h2>

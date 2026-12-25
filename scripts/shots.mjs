@@ -1,5 +1,6 @@
 // Takes every picture of the app used on the website. Build and serve dist/ first, then:
-//   node scripts/shots.mjs http://localhost:4173
+//   node scripts/shots.mjs http://localhost:4173          all of them
+//   node scripts/shots.mjs http://localhost:4173 school   only the ones with "school" in the name
 // Pictures are cached for a year, so raise V here and in src/ui/bits.tsx when they change.
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
@@ -30,7 +31,9 @@ const data = (on) => ({
 });
 
 const browser = await chromium.launch();
-async function shot(name, hash, { size = [1280, 800], at = "10:07:20", rotation = false, before, part, width = size[0] < 500 ? 780 : 1600 } = {}) {
+const only = process.argv[3]; // part of a name, to take just those
+async function shot(name, hash, { size = [1280, 800], at = "10:07:20", rotation = false, before, part, go, width = size[0] < 500 ? 780 : 1600 } = {}) {
+  if (only && !name.includes(only)) return;
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 2, timezoneId: "America/New_York", locale: "en-US", serviceWorkers: "block", hasTouch: size[0] < 500 });
   const page = await context.newPage();
   await page.clock.install({ time: new Date(`2027-01-12T${at}-05:00`) });
@@ -39,7 +42,8 @@ async function shot(name, hash, { size = [1280, 800], at = "10:07:20", rotation 
   await page.reload();
   // Bells may already ring: the button that asks to allow them only shows the first time.
   await page.mouse.click(5, 5);
-  if (hash.startsWith("/import")) {
+  if (go) await go(page);
+  else if (hash.startsWith("/import")) {
     await page.goto(`${base}/app/#/schedules/reg`);
     await page.getByRole("button", { name: "Share" }).click();
     await page.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
@@ -54,6 +58,7 @@ async function shot(name, hash, { size = [1280, 800], at = "10:07:20", rotation 
     // Square corners, so the dark page behind a dialog doesn't show. The site rounds them.
     if (part) document.querySelector(part).style.borderRadius = "0";
   }, part);
+  await page.mouse.move(0, 0); // so nothing is lit up under the pointer
   await page.waitForTimeout(500);
   const png = await (part ? page.locator(part) : page).screenshot();
   // Shrink and compress on a blank page, because the app's own security rules block it there.
@@ -98,6 +103,44 @@ await Promise.all([
   }) }),
 ]);
 
+// The master schedule maker, with its sample school
+const school = async (page, hash = "/schedule") => {
+  await page.goto(`${base}/school/`);
+  await page.getByRole("button", { name: /sample school/ }).click();
+  await page.locator(".school-board").first().waitFor();
+  await page.evaluate((h) => { location.hash = h; }, hash);
+  await page.locator("h1").first().waitFor();
+  // The note about it being a sample isn't part of the picture.
+  await page.addStyleTag({ content: ".banner { display: none !important; }" });
+};
+const MESSY = [
+  ["Maple K-8 Master", "1st 8:00-8:50", "2nd 8:53-9:43", "3rd 9:46-10:36", "4th 10:39-11:29", "Lunch 11:32-12:02", "5th 12:05-12:55"],
+  ["Adams", "5A Reading", "5B Reading", "Planning", "6A Reading", "Lunch", "6B Reading"],
+  ["Brooks", "5B Math", "6A Math", "5A Math", "Planning", "Lunch", "5B Math"],
+  ["Carter", "6A Science", "Planning", "5A Science", "5B Science", "Lunch", "6B Science"],
+  ["Dunn", "6B PE", "5A PE", "6A PE", "6B PE", "Lunch", "Planning"],
+].map((r) => r.join("\t")).join("\n");
+await Promise.all([
+  shot("school-board-desktop", "", { size: [1280, 960], go: (p) => school(p) }),
+  shot("school-move-desktop", "", { size: [1280, 960], go: (p) => school(p), before: (p) => p.getByRole("button", { name: /^Ortiz, 6A Math/ }).first().click() }),
+  shot("school-guide-desktop", "", { go: async (p) => { await school(p, "/guide"); await p.getByRole("button", { name: /Step 4/ }).click(); } }),
+  shot("school-now-desktop", "", { at: "10:12:00", go: (p) => school(p, "/now") }),
+  shot("school-sheet-desktop", "", { size: [1280, 960], go: async (p) => {
+    await p.goto(`${base}/school/#/sheet`);
+    await p.locator("textarea").fill(MESSY);
+    await p.locator(".facts").waitFor();
+    await p.locator(".facts").scrollIntoViewIfNeeded();
+  } }),
+  shot("school-staff-phone", "", { size: phone, go: async (p) => {
+    await school(p, "/hand");
+    await p.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
+    await p.getByRole("button", { name: "Copy link" }).first().click();
+    await p.goto(await p.waitForFunction(() => window.copied).then((x) => x.jsonValue()));
+    await p.locator(".staff-names").waitFor();
+  } }),
+]);
+
+if (only) { await browser.close(); process.exit(); }
 // The picture that shows when someone posts a link to the site: the top of the home page, without the buttons.
 const card = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: "light", serviceWorkers: "block", timezoneId: "America/New_York" });
 await card.clock.install({ time: new Date("2027-01-12T10:09:36-05:00") });
