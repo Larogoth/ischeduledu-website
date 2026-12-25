@@ -35,7 +35,7 @@ export const Board = memo(function Board({ s, lens, day, grades, h24, pick, fres
     <>
       {sections.map((sec) => (
         <div className="board-scroll card" key={sec.id} tabIndex={0} role="region" aria-label={sec.title || "School schedule"}>
-          <table className="school-board" style={{ minWidth: 140 + sec.columns.length * 74 }}>
+          <table className="school-board" style={{ "--cols": sec.columns.length } as React.CSSProperties}>
             <thead><tr><th scope="col">{sec.title || (lens === "class" ? "Class" : "Teacher")}</th>{sec.columns.map((c) => <th scope="col" key={c.id} className={c.kind}>{c.name}<small>{brief(c, h24)}</small></th>)}</tr></thead>
             <tbody>
               {sec.rows.map((r) => (

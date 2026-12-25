@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanData, emptyData } from "./defaults";
 import { planFor } from "./resolve";
-import { daysLabel, decodeStaff, encodeStaff, isStaffLink, moveIn, pack, schedulesFor, type Entry, type Pack } from "./staff";
+import { daysLabel, decodeStaff, encodeStaff, isStaffLink, moveIn, pack, schedulesFor, specialsFor, type Entry, type Pack } from "./staff";
 
 const e = (name: string, start: number, end: number, what: Entry["what"] = "class"): Entry => ({ name, start, end, what });
 const school = (more: Partial<Pack> = {}): Pack => ({
@@ -83,6 +83,22 @@ describe("moving in", () => {
     expect(d.rotation).toMatchObject({ on: true, days: 2, start: "2026-08-12", end: "2027-05-21" });
     expect(planFor(d, "2026-08-12").title).toBe("A day");
     expect(planFor(d, "2026-08-13").title).toBe("B day");
+  });
+  it("has the delay ready on the days it's for", () => {
+    const p = school();
+    p.people[0].plans[2].days = 0b00001;
+    p.people[0].plans.push({ days: 0b11110, kind: "Two-hour delay", entries: [e("5B Science", 600, 640)] });
+    const d = cleanData(JSON.parse(JSON.stringify({ ...emptyData(), ...moveIn(emptyData(), p, p.people[0], true) })));
+    const names = (iso: string, letter: string | null = null) => specialsFor(d, iso, letter).map((s) => s.blocks[0].name);
+    expect(names(MON)).toEqual(["5A Science"]);
+    expect(names(TUE)).toEqual(["5B Science"]);
+    expect(names("2026-03-01")).toEqual([]);
+    expect(specialsFor(d, MON, null)[0].special).toEqual({ name: "Two-hour delay", cycle: "week", days: 1 });
+    const ab = { ...d, schedules: [{ ...d.schedules[0], special: { name: "Delay", cycle: "letters" as const, days: 2 } }] };
+    expect(specialsFor(ab, MON, "A")).toEqual([]);
+    expect(specialsFor(ab, MON, "B")).toHaveLength(1);
+    expect(specialsFor(ab, MON, null)).toEqual([]);
+    expect("special" in cleanData({ schedules: [{ id: "a", blocks: [], special: { name: "X", cycle: "no", days: 1 } }] }).schedules[0]).toBe(false);
   });
   it("can be added without changing the week", () => {
     const p = school();

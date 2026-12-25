@@ -61,7 +61,7 @@ export function Library({ startNew = false }: { startNew?: boolean }) {
               <h2>{s.name}</h2>
               <Strip blocks={s.blocks} />
               <p>{hoursOf(s, data.settings.clock24)}<span className="dim">{countOf(s.blocks)}</span></p>
-              {hits.length > 0 ? <p className="dim">Has {hits.map((b) => b.name).join(", ")}</p> : <p className={usedOn(data, s.id) ? "used" : "dim"}>{usedOn(data, s.id) || "Not on the calendar"}</p>}
+              {hits.length > 0 ? <p className="dim">Has {hits.map((b) => b.name).join(", ")}</p> : <p className={usedOn(data, s.id) ? "used" : "dim"}>{usedOn(data, s.id) || (s.special ? "For Change today" : "Not on the calendar")}</p>}
             </a>
           </li>
         ))}
@@ -96,7 +96,7 @@ export function SchedulePage({ s }: { s: Schedule }) {
     else update(patch);
   };
   const copy = () => {
-    const c = saveSchedule({ ...s, from: undefined, id: uid(), name: `${s.name} copy`, blocks: s.blocks.map((b) => ({ ...b, id: uid() })) });
+    const c = saveSchedule({ ...s, from: undefined, special: undefined, id: uid(), name: `${s.name} copy`, blocks: s.blocks.map((b) => ({ ...b, id: uid() })) });
     toast(`Made ${c.name}`);
     go(`/schedules/${c.id}`);
   };

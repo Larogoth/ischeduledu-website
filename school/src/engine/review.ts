@@ -81,11 +81,18 @@ export function review(s: School): Problem[] {
     pairs(placed.filter((l) => l.teachers.includes(t.id)), (a, b, days) => ({ kind: "teacher-twice", teacher: t.id, text: `${t.name} has ${nameOf(s, a)} and ${nameOf(s, b)} at the same time in ${at(a)}${when(s, days)}.` }));
   }
 
+  // A subject nobody teaches is one thing to fix, not one for every class
+  const alone = new Map<string, Lesson[]>();
+  for (const l of placed) if (!l.teachers.length && !s.teachers.some((t) => t.subjects.includes(l.subject))) alone.set(l.subject, [...(alone.get(l.subject) ?? []), l]);
+  const several = new Set([...alone].filter(([, x]) => x.length > 1).map(([id]) => id));
+  if (!s.teachers.length && placed.length) out.push({ kind: "no-teacher", serious: true, day: 0, lessons: [], text: "There are no teachers on this schedule yet." });
+  else for (const id of several) out.push({ kind: "no-teacher", serious: true, day: 0, lessons: [], text: `${k.subject.get(id)?.name || "A subject"} has no teacher yet.` });
+
   // Lessons on their own
   for (const l of s.lessons) {
     const day = Math.max(0, Math.log2(l.days & -l.days));
     if (!l.slot || !k.slot.has(l.slot)) { out.push({ kind: "no-time", serious: true, day, lessons: [l.id], group: l.groups[0], text: `${nameOf(s, l)} isn't on the schedule yet.` }); continue; }
-    if (!l.teachers.length) out.push({ kind: "no-teacher", serious: true, day, lessons: [l.id], group: l.groups[0], text: `${nameOf(s, l)} in ${at(l)} has no teacher.` });
+    if (!l.teachers.length && s.teachers.length && !several.has(l.subject)) out.push({ kind: "no-teacher", serious: true, day, lessons: [l.id], group: l.groups[0], text: `${nameOf(s, l)} in ${at(l)} has no teacher.` });
     for (const id of l.groups) {
       const g = k.group.get(id), grade = g && k.grade.get(g.grade), lunch = grade && lunchSlot(s, grade);
       if (lunch && overlap(lunch, span.get(l.id)!)) out.push({ kind: "at-lunch", serious: true, day, lessons: [l.id], group: id, text: `${g.name} has ${k.subject.get(l.subject)?.name || "a class"} during its lunch.` });

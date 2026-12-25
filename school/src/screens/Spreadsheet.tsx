@@ -1,12 +1,12 @@
-import { useDeferredValue, useMemo, useState, type ClipboardEvent } from "react";
+import { Fragment, useDeferredValue, useMemo, useState, type ClipboardEvent } from "react";
 import { go } from "../../../app/src/router";
 import { formatRange } from "../../../app/src/engine/time";
 import { toast, useData } from "../../../app/src/store";
 import { Choice, Field, Icon, plural } from "../../../app/src/ui/bits";
 import { ask } from "../../../app/src/ui/dialogs";
-import { cellsOf, codesIn, readGrid, surname, toSchool, type Cell, type Meaning, type Reading } from "../engine/read";
+import { cellsOf, codesIn, readGrid, splitDays, surname, tablesOf, toSchool, used, type Cell, type Meaning, type Reading } from "../engine/read";
 import { groupNames, review } from "../engine/review";
-import { fromExcel, fromHtml, fromText, toText, type Page as Tab } from "../engine/sheets";
+import { fromExcel, fromHtml, fromText, toText, type Grid, type Page as Tab } from "../engine/sheets";
 import { dayNames, has, look, shortDays, type Cycle } from "../engine/types";
 import { open, useMaybeSchool, useSample } from "../store";
 import { Bad, Good } from "../ui/frame";
@@ -15,8 +15,8 @@ const KINDS: [Meaning["kind"], string][] = [["class", "A class"], ["planning", "
 const EXAMPLE = [["", "1st 8:00-8:50", "2nd 8:53-9:43", "3rd 9:46-10:36"], ["Ortiz", "5A Math", "5B Math", "Planning"], ["Nguyen", "5B ELA", "Planning", "5A ELA"], ["Vance", "Planning", "5A Art", "5B Art"]];
 
 /** One thing written in the sheet, and what it was taken to mean. */
-function Mean({ c, by, names, onChange }: { c: Cell; by: Reading["by"]; names: Set<string>; onChange: (m: Meaning) => void }) {
-  const m = c.meaning;
+function Mean({ c, names, onChange }: { c: Cell; names: Set<string>; onChange: (m: Meaning) => void }) {
+  const m = c.meaning, by = c.by;
   const [who, setWho] = useState(m.kind === "class" ? (by === "class" ? m.teacher : m.groups.map((g) => g.replace(/^@(.)/, (_, x: string) => x.toUpperCase())).join(", ")) : "");
   const put = (p: Partial<Extract<Meaning, { kind: "class" }>>) => m.kind === "class" && onChange({ ...m, ...p, sure: true });
   const read = (text: string) => {
@@ -30,7 +30,8 @@ function Mean({ c, by, names, onChange }: { c: Cell; by: Reading["by"]; names: S
       <b>{c.text.replace(/\n/g, " ")}{c.times > 1 && <small>{c.times} times</small>}</b>
       <select aria-label={`What ${c.text} means`} value={m.kind} onChange={(e) => { const kind = e.target.value as Meaning["kind"]; onChange(kind === "class" ? { kind, groups: [], grade: "", subject: c.text.replace(/\n/g, " ").slice(0, 40), teacher: "", sure: true } : { kind, sure: true }); }}>{KINDS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
       {m.kind === "class" && <>
-        <input aria-label={`Subject of ${c.text}`} list="subjects" value={m.subject} maxLength={40} placeholder="Subject" onChange={(e) => put({ subject: e.target.value })} />
+        {by === "subject" ? <input aria-label={`Teacher of ${c.text}`} value={m.teacher} maxLength={60} placeholder="Teacher" onChange={(e) => put({ teacher: e.target.value })} />
+          : <input aria-label={`Subject of ${c.text}`} list="subjects" value={m.subject} maxLength={40} placeholder="Subject" onChange={(e) => put({ subject: e.target.value })} />}
         <input aria-label={by === "class" ? `Teacher of ${c.text}` : `Class in ${c.text}`} value={who} maxLength={60} placeholder={by === "class" ? "Teacher" : "Class, like 5A"} onChange={(e) => read(e.target.value)} />
       </>}
     </li>
@@ -47,7 +48,7 @@ export function Spreadsheet() {
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [problem, setProblem] = useState("");
   const [turn, setTurn] = useState<boolean>();
-  const [by, setBy] = useState<Reading["by"]>();
+  const [by, setBy] = useState<Record<number, Reading["by"]>>({}); // for each table, when it was corrected
   const [name, setName] = useState<string>();
   const [fixes, setFixes] = useState<Record<string, Meaning>>({});
   const [all, setAll] = useState(false);
@@ -55,32 +56,47 @@ export function Spreadsheet() {
   const labels = shortDays({ cycle, days }), longs = dayNames({ cycle, days });
   const slow = useDeferredValue(texts);
 
-  const readings = useMemo(() => Array.from({ length: days }, (_, d) => { const r = slow[d]?.trim() ? readGrid(fromText(slow[d]), turn) : null; return r && by ? { ...r, by } : r; }), [slow, days, turn, by]);
+  const readings = useMemo(() => Array.from({ length: days }, (_, d): Reading | null => { const r = slow[d]?.trim() ? readGrid(fromText(slow[d]), turn) : null; return r && { ...r, by: by[0] ?? r.by, also: r.also?.map((x, i) => ({ ...x, by: by[i + 1] ?? x.by })) }; }), [slow, days, turn, by]);
   const good = readings.filter((r): r is Reading => !!r);
   const ready = good.length === days;
   // Each kind of day has to have the same periods, or a class would land in the wrong one.
-  const uneven = ready ? readings.findIndex((r) => r!.columns.length !== readings[0]!.columns.length) : -1;
+  const shape = (r: Reading) => tablesOf(r).map((x) => x.columns.length).join();
+  const uneven = ready ? readings.findIndex((r) => shape(r!) !== shape(readings[0]!)) : -1;
   const cells = useMemo(() => cellsOf(readings.filter((r): r is Reading => !!r)).map((c) => (fixes[c.text] ? { ...c, meaning: fixes[c.text] } : c)), [readings, fixes]);
   const school = useMemo(() => (ready && uneven < 0 ? toSchool(readings as Reading[], cells, cycle, name) : null), [ready, uneven, readings, cells, cycle, name]);
   const wrong = useMemo(() => (school ? review(school).filter((p) => p.serious) : []), [school]);
   const reading = readings[day] ?? good[0];
-  const names = useMemo(() => new Set(good.flatMap((r) => (r.by === "teacher" ? r.rows.map((x) => surname(x.name)) : []))), [good]);
+  const part = useMemo(() => (reading && !reading.sideways ? used(fromText(slow[Math.max(0, readings.indexOf(reading))]), reading) : 1), [reading, readings, slow]);
+  const names = useMemo(() => new Set(good.flatMap(tablesOf).flatMap((r) => (r.by === "teacher" ? r.rows.map((x) => surname(x.name)) : []))), [good]);
   const order = useMemo(() => [...cells].sort((a, b) => +a.meaning.sure - +b.meaning.sure), [cells]);
   // Ones that were unsure stay in the list once they've been corrected.
   const unsure = cellsUnsure(readings), first = order.filter((c) => unsure.has(c.text)), rest = order.filter((c) => !unsure.has(c.text));
 
   const put = (text: string, at = day) => { setProblem(""); setTexts(Array.from({ length: Math.max(texts.length, at + 1) }, (_, i) => (i === at ? text : texts[i] ?? ""))); };
+  /** Puts a sheet in, or each day of it in its own place when it has them all. */
+  const place = (grid: Grid) => {
+    setBy({});
+    setTurn(undefined);
+    const each = splitDays(grid);
+    if (!each) return put(toText(grid));
+    setProblem("");
+    setCycle(each.cycle);
+    setDay(0);
+    setTexts(each.grids.map(toText));
+    toast(each.cycle === "week" ? "Found Monday to Friday in it" : "Found the A and B days in it");
+  };
   const paste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
     const html = e.clipboardData.getData("text/html");
-    const grid = html && fromHtml(html);
-    if (!grid || grid.length < 2) return; // plain text goes in by itself
+    const table = html && fromHtml(html);
+    const grid = table && table.length > 1 ? table : fromText(e.clipboardData.getData("text/plain"));
+    if (grid.length < 2) return; // a few words go in by themselves
     e.preventDefault();
     setTabs([]);
-    put(toText(grid));
+    place(grid);
   };
   const file = async (f: File) => {
     try {
-      if (!/\.xls/i.test(f.name) && !/sheet|excel/.test(f.type)) { setTabs([]); put(toText(fromText(await f.text()))); return; }
+      if (!/\.xls/i.test(f.name) && !/sheet|excel/.test(f.type)) { setTabs([]); place(fromText(await f.text())); return; }
       const found = fromExcel(new Uint8Array(await f.arrayBuffer())).filter((p) => p.grid.length > 1);
       if (!found.length) { setProblem("There's nothing written in that file."); return; }
       setProblem("");
@@ -90,24 +106,27 @@ export function Spreadsheet() {
       const each = week.every(Boolean) ? week : letters.every(Boolean) ? letters : null;
       if (each) { setCycle(each === week ? "week" : "letters"); setDay(0); setTexts(each.map((p) => toText(p!.grid))); return; }
       // Otherwise the one that looks most like a schedule
-      const best = found.map((p) => ({ p, n: readGrid(p.grid)?.rows.length ?? 0 })).sort((a, b) => b.n - a.n)[0].p;
-      put(toText(best.grid));
+      const best = found.map((p) => { const r = readGrid(p.grid); return { p, n: r ? tablesOf(r).reduce((n, x) => n + x.rows.length, 0) : 0 }; }).sort((a, b) => b.n - a.n)[0].p;
+      place(best.grid);
     } catch (e) { setProblem((e as Error).message); }
   };
-  const bad = (row: Reading["rows"][number], col: number) => {
+  const bad = (row: Reading["rows"][number], col: number, table: number) => {
     if (!school || !reading) return false;
+    const r = tablesOf(reading)[table];
     const k = look(school), text = row.cells[col].replace(/\n/g, " "), d = Math.max(0, readings.indexOf(reading));
     return wrong.some((p) => p.lessons.some((id) => {
       const l = school.lessons.find((x) => x.id === id);
-      const at = l?.slot ? k.slot.get(l.slot)!.at : -1;
-      return !!l && has(l.days, d) && col >= at && col < at + l.len && l.label === text && (reading.by === "teacher" ? l.teachers.some((t) => row.name.includes(k.teacher.get(t)!.name)) : l.groups.some((g) => row.name.includes(k.group.get(g)!.name)));
+      const slot = l?.slot ? k.slot.get(l.slot) : undefined, at = slot?.at ?? -1;
+      // A specials class listed with the other building was moved to that grade's own bells.
+      const here = slot?.bell !== school.bells[table]?.id || (col >= at && col < at + l!.len);
+      return !!l && has(l.days, d) && here && l.label === text && (r.by === "subject" || r.by === "teacher" ? r.by === "subject" || l.teachers.some((t) => row.name.includes(k.teacher.get(t)!.name)) : l.groups.some((g) => row.name.includes(k.group.get(g)!.name)));
     }));
   };
   const bring = async () => {
     if (!school) return;
     if (here && !sample && (here.lessons.length || here.teachers.length) && !(await ask({ title: "Replace the school that's here?", body: `${here.name.trim() || "The one on this device"} goes away, and this one takes its place.`, yes: "Replace it" }))) return;
     open(school, "Brought in your spreadsheet");
-    const timed = readings[0]!.columns.some((c) => c.start !== null);
+    const timed = tablesOf(readings[0]!).every((r) => r.columns.some((c) => c.start !== null));
     if (!timed) toast("Now set the times of your periods");
     go(timed ? "/schedule" : "/day");
   };
@@ -121,22 +140,23 @@ export function Spreadsheet() {
         <textarea aria-label={days > 1 ? `Schedule for ${longs[day]}` : "Your schedule"} className="sheet-text" rows={reading ? 7 : 5} wrap="off" spellCheck={false} value={texts[day] ?? ""} placeholder={days > 1 ? `Paste ${longs[day]} here` : "Paste here"} onPaste={paste} onChange={(e) => put(e.target.value)} />
         <div className="head-tools">
           <label className="btn file"><Icon name="down2" />Choose a file<input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void file(f); }} /></label>
-          {tabs.length > 1 && <select aria-label="Sheet in the file" value={tabs.findIndex((p) => toText(p.grid) === texts[day])} onChange={(e) => put(toText(tabs[+e.target.value].grid))}><option value={-1} disabled>Choose a sheet</option>{tabs.map((p, i) => <option key={i} value={i}>{p.name}</option>)}</select>}
+          {tabs.length > 1 && <select aria-label="Sheet in the file" value={tabs.findIndex((p) => toText(p.grid) === texts[day])} onChange={(e) => place(tabs[+e.target.value].grid)}><option value={-1} disabled>Choose a sheet</option>{tabs.map((p, i) => <option key={i} value={i}>{p.name}</option>)}</select>}
           {day > 0 && !texts[day]?.trim() && texts[0]?.trim() && <button className="btn" onClick={() => put(texts[0])}>Same as {longs[0]}</button>}
           {texts[day]?.trim() && <button className="btn plain" onClick={() => { put(""); setTabs([]); }}>Clear</button>}
         </div>
         {problem && <Bad>{problem}</Bad>}
-        {texts[day]?.trim() && slow === texts && !readings[day] && <Bad>I can't find the periods. Copy the row with the period names or times too, and the column of names beside it.</Bad>}
+        {texts[day]?.trim() && slow === texts && !readings[day] && <Bad>I can't find the periods. Copy the row with the period names or times too, and the column of names beside it. A picture or a PDF can't be read, but you can type it into a sheet first, or <a href="#/guide">let the guide walk you through it</a>.</Bad>}
       </section>
       {!texts.some((t) => t.trim()) && (
         <section className="card stack">
           <h2>It can look something like this</h2>
           <div className="scroll-x"><table className="sheet-look"><tbody>{EXAMPLE.map((r, y) => <tr key={y}>{r.map((c, x) => (y && x ? <td key={x}>{c}</td> : <th key={x}>{c}</th>))}</tr>)}</tbody></table></div>
-          <p>One row for each teacher or each class, and one column for each period. Sideways is fine too. It doesn't need to match, and you can correct anything it gets wrong.</p>
+          <p>One row for each teacher or each class, and one column for each period. It doesn't need to match. Sideways is fine, and so is a tab or a table for each day, or a page for each teacher. You'll see how it was read before anything is made, and you can correct it.</p>
         </section>
       )}
       {reading && <>
-        {uneven > 0 && <Bad>{longs[uneven]} has {readings[uneven]!.columns.length} periods and {longs[0]} has {readings[0]!.columns.length}. Each day needs the same periods.</Bad>}
+        {uneven > 0 && <Bad>{longs[uneven]} doesn't have the same periods as {longs[0]}. Each day needs the same ones.</Bad>}
+        {part < 0.75 && <p className="note"><Icon name="warn" size={18} /><span>It only used part of this sheet. Look at how it was read, below. If something's missing, copy only the schedule and paste that.</span></p>}
         {!ready && good.length > 0 && <p className="note"><Icon name="warn" size={18} /><span>Paste {longs.filter((_, i) => !readings[i]).join(", ")} too, and then you can bring it in.</span></p>}
         {school && (
           <section className="card stack" aria-live="polite">
@@ -144,7 +164,7 @@ export function Spreadsheet() {
             <ul className="facts">
               <li><b>{school.teachers.length}</b>{school.teachers.length === 1 ? "teacher" : "teachers"}</li>
               <li><b>{school.groups.length}</b>{school.groups.length === 1 ? "class" : "classes"}</li>
-              <li><b>{reading.columns.filter((c) => c.kind === "class").length}</b>periods</li>
+              <li><b>{Math.max(...tablesOf(reading).map((r) => r.columns.filter((c) => c.kind === "class").length))}</b>periods</li>
             </ul>
             {school.grades.length > 0 && <p className="dim">{school.grades.map((g) => `${g.name}: ${groupNames(school, g.id)}`).join(". ")}.</p>}
             {!wrong.length ? <Good>No clashes. Nobody is in two places at once, and everyone has lunch and planning.</Good> : <>
@@ -157,18 +177,20 @@ export function Spreadsheet() {
         )}
         <section className="card stack">
           <div className="card-head"><h2>How it was read</h2><button className="btn small" onClick={() => setTurn(!reading.sideways)}><Icon name="swap" size={18} />Turn it sideways</button></div>
-          <Field group label="Each row is"><Choice<Reading["by"]> label="Each row is" value={reading.by} onChange={(x) => { setBy(x); setFixes({}); }} options={[["teacher", "A teacher"], ["class", "A class"]]} /></Field>
+          {tablesOf(reading).map((reading, n, list) => <Fragment key={n}>
+          {list.length > 1 && <h3>{school?.bells[n]?.name ?? `Table ${n + 1}`}</h3>}
+          <Field group label="Each row is"><Choice<Reading["by"]> label="Each row is" value={reading.by} onChange={(x) => { setBy({ ...by, [n]: x }); setFixes({}); }} options={[["teacher", "A teacher"], ["class", "A class"], ["subject", "A subject"]]} /></Field>
           <div className="scroll-x tall" tabIndex={0} role="region" aria-label="Your schedule as it was read"><table className="sheet-look">
-            <thead><tr><th>{reading.by === "teacher" ? "Teacher" : "Class"}</th>{reading.columns.map((c, i) => <th key={i}>{c.name}{c.start !== null && c.end !== null && <small>{formatRange(c.start, c.end, clock24)}</small>}</th>)}</tr></thead>
-            <tbody>{reading.rows.map((r, y) => <tr key={y}><th scope="row">{r.name}</th>{r.cells.map((c, x) => <td key={x} className={bad(r, x) ? "bad" : ""}>{c.replace(/\n/g, " ")}</td>)}</tr>)}</tbody>
-          </table></div>
+            <thead><tr><th>{reading.by[0].toUpperCase() + reading.by.slice(1)}</th>{reading.columns.map((c, i) => <th key={i}>{c.name}{c.start !== null && c.end !== null && <small>{formatRange(c.start, c.end, clock24)}</small>}</th>)}</tr></thead>
+            <tbody>{reading.rows.map((r, y) => <tr key={y}><th scope="row">{r.name}</th>{r.cells.map((c, x) => <td key={x} className={bad(r, x, n) ? "bad" : ""}>{c.replace(/\n/g, " ")}</td>)}</tr>)}</tbody>
+          </table></div></Fragment>)}
           {!reading.columns.some((c) => c.start !== null) && <p className="note"><Icon name="warn" size={18} /><span>There are no times in this sheet. You'll set them right after you bring it in.</span></p>}
         </section>
         <section className="card stack">
           <h2>{first.length ? "Is this right?" : "What each thing means"}</h2>
           <p className="dim">{first.length ? `It wasn't sure about ${plural(first.length, "of these", "of these")}. Check ${first.length === 1 ? "it" : "them"} and fix what's wrong.` : "It recognized everything. Look through it if you like."}</p>
           <datalist id="subjects">{school?.subjects.map((x) => <option key={x.id} value={x.name} />)}</datalist>
-          <ul className="means">{[...first, ...(all ? rest : [])].map((c) => <Mean key={`${reading.by}${c.text}`} c={c} by={reading.by} names={names} onChange={(m) => setFixes((old) => ({ ...old, [c.text]: m }))} />)}</ul>
+          <ul className="means">{[...first, ...(all ? rest : [])].map((c) => <Mean key={`${c.by}${c.text}`} c={c} names={names} onChange={(m) => setFixes((old) => ({ ...old, [c.text]: m }))} />)}</ul>
           {rest.length > 0 && <div><button className="linkish" onClick={() => setAll(!all)}>{all ? "Hide the ones it's sure about" : `Show the ${rest.length} it's sure about`}</button></div>}
         </section>
       </>}

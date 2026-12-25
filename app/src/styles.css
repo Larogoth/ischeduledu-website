@@ -299,6 +299,15 @@ input.bad { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red
 .pick { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; text-align: left; border: 1.5px solid var(--field); border-radius: 14px; background: var(--card); padding: 14px; }
 .pick:hover { border-color: var(--ink); }
 .pick b { font-size: 18px; }
+.staff-names { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.staff-names .pick { width: 100%; height: 100%; grid-template-columns: 1fr auto; padding: 11px 14px; }
+.staff-names span { min-width: 0; overflow-wrap: anywhere; }
+.run small { display: block; font-weight: 450; font-size: 15px; color: var(--dim); }
+.ready { display: grid; gap: 12px; }
+.btn.two { display: grid; justify-items: start; gap: 0; text-align: left; padding-block: 9px 7px; line-height: 1.25; }
+.btn.two small { font-weight: 450; font-size: 15px; color: var(--dim); }
+.btn.two[aria-pressed="true"] { background: var(--bus); border-color: var(--bus); color: #16182B; }
+.btn.two[aria-pressed="true"] small { color: inherit; }
 .rows li { display: grid; grid-template-columns: 8px 1fr auto auto; gap: 0 12px; align-items: center; padding: 10px 10px 8px 14px; border-bottom: 1px solid var(--line); }
 .rows li:last-child { border: 0; }
 .rows .bar { grid-row: span 2; align-self: stretch; border-radius: 4px; margin-block: 2px; }

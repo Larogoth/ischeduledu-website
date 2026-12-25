@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- reads links of unknown shape */
 import * as pako from "pako";
 import { inOrder } from "./duty";
+import { weekday } from "./time";
 import { LETTERS, PALETTE, uid, type Block, type Data, type ISODate, type Schedule } from "./types";
 
 // One link for a whole staff. The office makes it in the school schedule maker, each teacher opens it,
@@ -118,9 +119,14 @@ export function schedulesFor(p: Pack, person: Person): Ready[] {
   const paint = painter();
   return [...person.plans].sort((a, b) => +!!a.kind - +!!b.kind).map((plan) => {
     const days = daysLabel(p, plan.days);
-    return { plan, schedule: { id: uid(), name: plan.kind ? [plan.kind, days].filter(Boolean).join(", ") : days || "School day", blocks: blocksOf(plan.entries, paint), from: `${p.school}|${person.name}` } };
+    return { plan, schedule: { id: uid(), name: plan.kind ? [plan.kind, days].filter(Boolean).join(", ") : days || "School day", blocks: blocksOf(plan.entries, paint), from: `${p.school}|${person.name}`, ...(plan.kind ? { special: { name: plan.kind, cycle: p.cycle, days: plan.days } } : {}) } };
   });
 }
+
+export const schoolOf = (from: string) => from.slice(0, from.lastIndexOf("|"));
+/** The delays and assemblies that fit a date. letter: that date's A/B letter, if it has one. */
+export const specialsFor = (d: Data, iso: ISODate, letter: string | null): Schedule[] => d.schedules.filter(({ special: x }) =>
+  x && (x.cycle === "same" || (x.cycle === "week" ? weekday(iso) % 6 !== 0 && on(x.days, weekday(iso) - 1) : !!letter && on(x.days, LETTERS.indexOf(letter)))));
 
 /**
  * Puts one person's days in with what they have. A copy from the same school is replaced, and keeps its

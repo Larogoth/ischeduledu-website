@@ -36,9 +36,12 @@ export function cleanData(raw: unknown): Data {
     }] : [];
   };
   const blocks = (list: unknown) => (Array.isArray(list) ? list.flatMap(block) : []);
+  const special = (x: any): Pick<Schedule, "special"> =>
+    x && typeof x.name === "string" && x.name && ["same", "week", "letters"].includes(x.cycle) && Number.isInteger(x.days) && x.days > 0 && x.days < 256
+      ? { special: { name: x.name.slice(0, 40), cycle: x.cycle, days: x.days } } : {};
   const schedules: Schedule[] = (Array.isArray(r.schedules) ? r.schedules : [])
     .filter((s: any) => s && s.id)
-    .map((s: any) => ({ id: String(s.id), name: String(s.name || "Schedule").slice(0, 80), blocks: blocks(s.blocks), ...(typeof s.from === "string" && s.from ? { from: s.from.slice(0, 170) } : {}) }));
+    .map((s: any) => ({ id: String(s.id), name: String(s.name || "Schedule").slice(0, 80), blocks: blocks(s.blocks), ...(typeof s.from === "string" && s.from ? { from: s.from.slice(0, 170) } : {}), ...special(s.special) }));
   const known = new Set(schedules.map((s) => s.id));
   const plan = (id: unknown) => (typeof id === "string" && known.has(id) ? id : null);
   const rot = obj(r.rotation);

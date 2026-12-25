@@ -10,10 +10,10 @@ import "./styles.css";
 
 // Something shared to the installed app arrives as ?text=…&url=…
 const shared = new URLSearchParams(location.search);
-const link = [shared.get("url"), shared.get("text"), shared.get("title")].find((t) => t?.includes("data="));
+const link = [shared.get("url"), shared.get("text"), shared.get("title")].find((t) => t && /(data|school)=/.test(t));
 if (link) {
   history.replaceState(null, "", location.pathname);
-  go(`/import?${link.slice(link.indexOf("data="))}`);
+  go(`/import?${link.slice(link.search(/(data|school)=/))}`);
 }
 
 type Launch = { setConsumer(f: (p: { files: { getFile(): Promise<File> }[] }) => void): void };

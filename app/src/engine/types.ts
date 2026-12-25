@@ -22,6 +22,8 @@ export interface Schedule {
   blocks: Block[];
   /** The school and person it came from, when the office sent it. A newer copy then replaces it. */
   from?: string;
+  /** Times the office made for a delay or an assembly, and the days of the cycle they're for, one bit each. */
+  special?: { name: string; cycle: "same" | "week" | "letters"; days: number };
 }
 
 export interface Rotation {

@@ -43,11 +43,11 @@ export function fromHtml(html: string): Grid | null {
   return tidy(grid.map((r) => Array.from(r, (c) => c ?? "")));
 }
 
-/** Trims cells and drops empty rows and columns. */
+/** Trims cells and drops empty rows and columns. One empty column stays between others, since it may keep two tables apart. */
 export function tidy(g: Grid): Grid {
   const wide = Math.max(0, ...g.map((r) => r.length));
   const rows = g.map((r) => Array.from({ length: wide }, (_, i) => (r[i] ?? "").replace(/[ \t]+/g, " ").split("\n").map((x) => x.trim()).filter(Boolean).join("\n"))).filter((r) => r.some(Boolean));
-  const keep = Array.from({ length: wide }, (_, i) => rows.some((r) => r[i]));
+  const full = Array.from({ length: wide }, (_, i) => rows.some((r) => r[i])), keep = full.map((x, i) => x || (full[i - 1] && full.indexOf(true, i) > 0));
   return rows.map((r) => r.filter((_, i) => keep[i]));
 }
 

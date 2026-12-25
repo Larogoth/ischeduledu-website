@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { decodeShare } from "../engine/share";
+import { decodeStaff, isStaffLink, type Pack } from "../engine/staff";
 import { formatRange } from "../engine/time";
 import type { Schedule } from "../engine/types";
-import { isApple, isInstalled } from "../pwa";
 import { replace } from "../router";
 import { saveSchedule, setDemo, toast, uniqueName, useData, useDemo } from "../store";
 import { Icon, Strip, hoursOf } from "../ui/bits";
-import { copyText } from "../ui/files";
+import { CopyForHome } from "./CopyForHome";
+import { Staff } from "./Staff";
 
 function Scanner({ onFound, onClose }: { onFound: (text: string) => void; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -84,17 +85,20 @@ export function Import({ query }: { query: string }) {
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState("");
   const [found, setFound] = useState<Schedule | null>(null);
+  const [staff, setStaff] = useState<Pack | null>(null);
   const read = (t: string) => {
     setScanning(false);
     try {
-      setFound(decodeShare(t));
+      if (isStaffLink(t)) setStaff(decodeStaff(t));
+      else if (/[?&#\s]copy=/.test(t)) throw new Error("That's a copy of a whole school. Open it in the schedule maker at ischeduledu.app/school.");
+      else setFound(decodeShare(t));
       setError("");
     } catch (e) {
       setError((e as Error).message);
     }
   };
   useEffect(() => {
-    if (handed) { read(handed); handed = null; } else if (query.includes("data=")) read(query);
+    if (handed) { read(handed); handed = null; } else if (query.includes("data=") || isStaffLink(query)) read(query);
   }, [query]);
   const open = async (file?: File) => {
     if (!file) return;
@@ -105,6 +109,7 @@ export function Import({ query }: { query: string }) {
     }
   };
 
+  if (staff) return <Staff pack={staff} onClose={() => { setStaff(null); replace("/schedules"); }} />;
   if (found) {
     const same = schedules.some((s) => s.name.toLowerCase() === found.name.toLowerCase());
     return (
@@ -117,9 +122,7 @@ export function Import({ query }: { query: string }) {
           <button className="btn primary" onClick={() => { if (demo) setDemo(false); const s = saveSchedule(found); toast(`Added ${s.name}`); replace(`/schedules/${s.id}`); }}>Add to my schedules</button>
           <button className="btn" onClick={() => { setFound(null); replace("/schedules"); }}>Not now</button>
         </div>
-        {isApple() && !isInstalled() && (
-          <p className="dim">Using iSchedulEDU from your Home Screen? It keeps its own schedules. <button className="linkish" onClick={() => copyText(location.href, "Link")}>Copy this link</button> and paste it into Import there.</p>
-        )}
+        <CopyForHome />
       </main>
     );
   }

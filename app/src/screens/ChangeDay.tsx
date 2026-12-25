@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { looksPinned, refit, usualGap, type FixedEvent } from "../engine/generate";
 import { hostOf, isDuty, mainOf } from "../engine/duty";
 import { planFor } from "../engine/resolve";
+import { schoolOf, specialsFor } from "../engine/staff";
 import { formatDuration, formatRange, longDate } from "../engine/time";
 import type { Data, ISODate } from "../engine/types";
 import { go } from "../router";
 import { updateWithUndo, useData } from "../store";
-import { Choice, Field, Icon, SchedulePick, Switch, TimeInput } from "../ui/bits";
+import { Choice, Field, Icon, SchedulePick, Switch, TimeInput, hoursOf } from "../ui/bits";
 import { Sheet } from "../ui/dialogs";
 
 const without = <T,>(o: Record<string, T>, k: string) => Object.fromEntries(Object.entries(o).filter(([x]) => x !== k)) as Record<string, T>;
@@ -44,13 +45,15 @@ export function ChangeDay({ iso, onClose }: { iso: ISODate; onClose: () => void 
 
   const presets: [string, number, number][] = [["1 hour late", a + 60, z], ["2 hours late", a + 120, z], ["Out 1 hour early", a, z - 60], ["Out 2 hours early", a, z - 120]];
   const day = longDate(iso);
+  const sent = specialsFor(data, iso, normal.letter);
+  const swapTo = (id: string, what: string) => updateWithUndo(what, (d) => { const p = plainDay(d, iso); return { ...p, swaps: { ...p.swaps, [iso]: id } }; });
   const save = () => {
     if (how === "times") {
       const note = [start > a && `Starts ${formatDuration(start - a)} late`, start < a && "Starts early", end < z && `Out ${formatDuration(z - end)} early`, end > z && "Runs late",
         extra.length > 0 && extra.map((e) => e.name || "Event").join(", ")].filter(Boolean).join(" · ") || "Changed for this day only";
       updateWithUndo(`Changed ${day}`, (d) => ({ changes: { ...d.changes, [iso]: { note, from: normal.title, blocks: result.blocks } } }));
     } else if (how === "other" && other) {
-      updateWithUndo(`Changed ${day}`, (d) => { const p = plainDay(d, iso); return { ...p, swaps: { ...p.swaps, [iso]: other } }; });
+      swapTo(other, `Changed ${day}`);
     } else if (how === "off") {
       updateWithUndo(`${day} is off`, (d) => { const p = plainDay(d, iso); return { ...p, daysOff: { ...p.daysOff, [iso]: label.trim() } }; });
     }
@@ -63,6 +66,15 @@ export function ChangeDay({ iso, onClose }: { iso: ISODate; onClose: () => void 
       {changed && <button className="btn" onClick={() => { updateWithUndo(`${day} is back to normal`, (d) => plainDay(d, iso)); onClose(); }}>Back to normal</button>}
       <button className="btn primary" disabled={!ready} onClick={save}>Change this day</button>
     </>}>
+      {sent.length > 0 && (
+        <section className="ready">
+          <h3>Ready from {schoolOf(sent[0].from ?? "") || "your school"}</h3>
+          <div className="head-tools">{sent.map((s) => (
+            <button key={s.id} className="btn two" aria-pressed={data.swaps[iso] === s.id} onClick={() => { swapTo(s.id, `${s.special!.name} on ${day}`); onClose(); }}>{s.special!.name}<small>{hoursOf(s, data.settings.clock24)}</small></button>
+          ))}</div>
+          <h3>Or change it yourself</h3>
+        </section>
+      )}
       <Choice label="What changed" value={how} onChange={setHow}
         options={[...(blocks.length ? [["times", "Different hours"] as ["times", string]] : []), ["other", "Another schedule"], ["off", "No school"]]} />
 
