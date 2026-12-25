@@ -1,13 +1,13 @@
 // Takes every picture of the app used on the website. Build and serve dist/ first, then:
 //   node scripts/shots.mjs http://localhost:4173          all of them
 //   node scripts/shots.mjs http://localhost:4173 school   only the ones with "school" in the name
-// Pictures are cached for a year, so raise V here and in src/ui/bits.tsx when they change.
+// Pictures are cached for a year, so raise the number here and in src/ui/bits.tsx when they change.
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const V = "v1";
+const version = (name) => (name.startsWith("school-") ? "v2" : "v1");
 const base = process.argv[2] ?? "http://localhost:4173";
 const out = join(dirname(fileURLToPath(import.meta.url)), "../public/shots");
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -76,7 +76,7 @@ async function shot(name, hash, { size = [1280, 800], at = "10:07:20", rotation 
       return { url: canvas.toDataURL("image/webp", 0.88), h: canvas.height };
     }, [png.toString("base64"), w]);
     const file = Buffer.from(url.split(",")[1], "base64");
-    writeFileSync(join(out, `${name}${end}-${V}.webp`), file);
+    writeFileSync(join(out, `${name}${end}-${version(name)}.webp`), file);
     console.log(`${name}${end}: [${w}, ${h}] ${Math.round(file.length / 1024)} KB`);
   }
   await blank.close();
