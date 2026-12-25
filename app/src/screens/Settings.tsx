@@ -9,7 +9,7 @@ import { cleanData, emptyData } from "../engine/defaults";
 import { getData, replaceAll, toast, update, useData, useDemo } from "../store";
 import { Coffee, Choice, Field, Icon, Switch, plural } from "../ui/bits";
 import { Sheet, ask } from "../ui/dialogs";
-import { shareFile } from "./Share";
+import { shareFile } from "../ui/files";
 
 declare const __BUILT__: string;
 

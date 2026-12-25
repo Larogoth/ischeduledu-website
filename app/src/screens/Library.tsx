@@ -9,7 +9,8 @@ import { Icon, Strip, countOf, hoursOf } from "../ui/bits";
 import { Sheet } from "../ui/dialogs";
 import { canPrint } from "../pwa";
 import { PrintSheet } from "../ui/PrintSheet";
-import { ShareSheet, shareLink, sharePdf, useSheetFonts } from "./Share";
+import { useSheetFonts } from "../ui/files";
+import { ShareSheet, shareLink, sharePdf } from "./Share";
 
 const SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -95,7 +96,7 @@ export function SchedulePage({ s }: { s: Schedule }) {
     else update(patch);
   };
   const copy = () => {
-    const c = saveSchedule({ ...s, id: uid(), name: `${s.name} copy`, blocks: s.blocks.map((b) => ({ ...b, id: uid() })) });
+    const c = saveSchedule({ ...s, from: undefined, id: uid(), name: `${s.name} copy`, blocks: s.blocks.map((b) => ({ ...b, id: uid() })) });
     toast(`Made ${c.name}`);
     go(`/schedules/${c.id}`);
   };

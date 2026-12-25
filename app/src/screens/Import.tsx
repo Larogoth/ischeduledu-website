@@ -6,7 +6,7 @@ import { isApple, isInstalled } from "../pwa";
 import { replace } from "../router";
 import { saveSchedule, setDemo, toast, uniqueName, useData, useDemo } from "../store";
 import { Icon, Strip, hoursOf } from "../ui/bits";
-import { copyText } from "./Share";
+import { copyText } from "../ui/files";
 
 function Scanner({ onFound, onClose }: { onFound: (text: string) => void; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);

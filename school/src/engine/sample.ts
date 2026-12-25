@@ -33,7 +33,7 @@ export function sampleSchool(): School {
     ["Quinn", "sci", ["g5", "g6"]], ["Reed", "sci", ["g7", "g8"]], ["Sutton", "ss", ["g5", "g6"]], ["Turner", "ss", ["g7", "g8"]],
   ];
   return {
-    v: 1, name: "Sample K-8 School", cycle: "week", days: 5, bells: [low, high], grades, groups,
+    v: 1, name: "Sample K-8 School", how: "sample", cycle: "week", days: 5, from: "", to: "", bells: [low, high], grades, groups,
     subjects: [subject("read", "Reading"), subject("write", "Writing"), subject("math", "Math"), subject("sci", "Science"), subject("ss", "Social Studies"), subject("small", "Small Groups"),
       subject("pe", "PE", true), subject("art", "Art", true), subject("music", "Music", true), subject("stem", "STEM", true)],
     teachers: [
@@ -42,7 +42,7 @@ export function sampleSchool(): School {
       ...[["Underwood", "pe", "Gym"], ["Vance", "art", "Art room"], ["Walsh", "music", "Music room"], ["Young", "stem", "Lab"]].map(([name, x, room], i) => teacher(`s${i}`, name, [x], [], { room })),
       teacher("co", "Zimmer", [], ["g5", "g6"], { room: "210", helps: [{ group: "5A", subject: "math" }, { group: "6B", subject: "math" }, { group: "5A", subject: "read" }] }),
     ],
-    lessons: [], duties: [],
+    lessons: [], duties: [], specialDays: [], ticks: [],
   };
 }
 
@@ -60,7 +60,7 @@ export function middleSchool(): School {
     ["Keller", ["math"], ["7"]], ["Lopez", ["ela"], ["7"]], ["Morgan", ["ela"], ["7"]], ["Nash", ["sci"], ["7"]], ["Owens", ["ss"], ["5", "7"]],
   ];
   return {
-    v: 1, name: "Middle", cycle: "week", days: 5, bells: [bell],
+    v: 1, name: "Middle", how: "scratch", cycle: "week", days: 5, from: "", to: "", bells: [bell],
     grades: [grade("5", "5th Grade", "p3", "p1"), grade("6", "6th Grade", "p4", "p7"), grade("7", "7th Grade", "p5", "p6")],
     groups: ["5A", "5B", "5C", "5D", "6A", "6B", "6C", "6D", "7A", "7B", "7C", "7D"].map((x) => ({ id: x, name: x, grade: x[0] })),
     subjects: [subject("math", "Math"), subject("ela", "Reading"), subject("sci", "Science"), subject("ss", "Social Studies"), subject("pe", "PE", true), subject("art", "Art", true), subject("music", "Music", true), subject("stem", "STEM", true)],
@@ -68,6 +68,6 @@ export function middleSchool(): School {
       ...people.map(([name, subjects, grades], i) => teacher(`t${i}`, name, subjects, grades, { room: `${100 + i}` })),
       ...[["Price", "pe"], ["Quinn", "art"], ["Reyes", "music"], ["Stone", "stem"]].map(([name, x], i) => teacher(`s${i}`, name, [x], [])),
     ],
-    lessons: [], duties: [],
+    lessons: [], duties: [], specialDays: [], ticks: [],
   };
 }

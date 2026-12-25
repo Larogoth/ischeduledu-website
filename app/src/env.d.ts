@@ -3,6 +3,12 @@ declare module "pako" {
   export function deflateRaw(data: Uint8Array, options?: DeflateFunctionOptions): Uint8Array;
   export function deflate(data: Uint8Array): Uint8Array;
   export function inflateRaw(data: Uint8Array): Uint8Array;
+  export class Inflate {
+    constructor(options?: { raw?: boolean });
+    onData: (chunk: Uint8Array) => void;
+    push(data: Uint8Array, last?: boolean): boolean;
+    err: number;
+  }
 }
 declare module "web-push" {
   const webpush: {

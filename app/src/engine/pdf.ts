@@ -1,12 +1,15 @@
 import * as pako from "pako";
 import { BODY, BOLD } from "../fonts/widths";
-import { PAGE, drawSheet, inFont, winCode, type Look } from "./sheet";
+import { PAGE, drawSheet, inFont, winCode, type Look, type Pen } from "./sheet";
 import type { Schedule } from "./types";
 
 // A small PDF writer, so sharing works offline. It builds the file as text with one character per byte.
 
 export interface Fonts { body: Uint8Array; bold: Uint8Array }
 export interface Link { x: number; y: number; w: number; h: number; url: string }
+export interface Size { w: number; h: number }
+/** Draws a whole document, asking for a new pen at the start of every page. */
+export type Drawing = (newPage: () => Pen) => void;
 
 const bytes = (a: Uint8Array) => { let s = ""; for (let i = 0; i < a.length; i += 4096) s += String.fromCharCode(...a.subarray(i, i + 4096)); return s; };
 const binary = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
@@ -17,11 +20,13 @@ const unicode = (s: string) => `<FEFF${Array.from({ length: s.length }, (_, i) =
 /** The fonts inside the PDF cover Western European letters. */
 export const pdfCanWrite = (s: Schedule) => inFont(s.name + s.blocks.map((b) => b.name).join(""));
 
-export function toPdf(s: Schedule, h24: boolean, link: string, fonts: Fonts): Uint8Array {
+export const toPdf = (s: Schedule, h24: boolean, link: string, fonts: Fonts) => writePdf(s.name, PAGE, (newPage) => drawSheet(s, h24, link, newPage), fonts);
+
+export function writePdf(title: string, size: Size, draw: Drawing, fonts: Fonts): Uint8Array {
   const pages: { ops: string[]; links: Link[] }[] = [];
-  drawSheet(s, h24, link, () => {
+  draw(() => {
     // Turned over, so that down the page is positive. Letters are turned back one by one.
-    const ops = [`1 0 0 -1 0 ${PAGE.h} cm 1 J 1 j`];
+    const ops = [`1 0 0 -1 0 ${size.h} cm 1 J 1 j`];
     const links: Link[] = [];
     pages.push({ ops, links });
     const rgb = (hex: string) => [1, 3, 5].map((i) => +(parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(" ");
@@ -37,24 +42,25 @@ export function toPdf(s: Schedule, h24: boolean, link: string, fonts: Fonts): Ui
     `<< /Type /Font /Subtype /TrueType /BaseFont /${name} /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 255 /Widths [${widths.join(" ")}] /FontDescriptor ${file} 0 R >>`,
     `<< /Type /FontDescriptor /FontName /${name} /Flags 32 /FontBBox [-120 -378 1023 1062] /ItalicAngle 0 /Ascent 883 /Descent -383 /CapHeight 700 /StemV ${heavy ? 160 : 90} /FontFile2 ${file + 1} 0 R >>`,
   ];
-  return assemble(s.name, pages.map((p) => ({ content: p.ops.join("\n"), links: p.links })), "/Font << /R 4 0 R /B 7 0 R >>", [
+  return assemble(title, size, pages.map((p) => ({ content: p.ops.join("\n"), links: p.links })), "/Font << /R 4 0 R /B 7 0 R >>", [
     ...font("ISCHED+Overpass-Medium", BODY, 5, false), packed(`/Length1 ${fonts.body.length}`, fonts.body),
     ...font("ISCHEE+Overpass-Black", BOLD, 8, true), packed(`/Length1 ${fonts.bold.length}`, fonts.bold),
   ]);
 }
 
 /** A PDF of ready-drawn pages: JPEG files, one character per byte. */
-export function picturesToPdf(name: string, pages: { jpeg: string; links: Link[] }[], width: number, height: number): Uint8Array {
+export function picturesToPdf(name: string, pages: { jpeg: string; links: Link[] }[], width: number, height: number, size: Size = PAGE): Uint8Array {
   return assemble(
     name,
-    pages.map(({ links }, i) => ({ content: `q ${PAGE.w} 0 0 ${PAGE.h} 0 0 cm /P${i} Do Q`, links })),
+    size,
+    pages.map(({ links }, i) => ({ content: `q ${size.w} 0 0 ${size.h} 0 0 cm /P${i} Do Q`, links })),
     `/XObject << ${pages.map((_, i) => `/P${i} ${4 + i} 0 R`).join(" ")} >>`,
     pages.map(({ jpeg }) => `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n${jpeg}\nendstream`),
   );
 }
 
 /** Numbers the parts of the file: the catalog, the page list, the title, whatever the pages share, then the pages. */
-function assemble(title: string, pages: { content: string; links: Link[] }[], resources: string, shared: string[]): Uint8Array {
+function assemble(title: string, size: Size, pages: { content: string; links: Link[] }[], resources: string, shared: string[]): Uint8Array {
   const first = 4 + shared.length;
   const objs = [
     "<< /Type /Catalog /Pages 2 0 R /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> >>",
@@ -63,8 +69,8 @@ function assemble(title: string, pages: { content: string; links: Link[] }[], re
     ...shared,
   ];
   pages.forEach(({ content, links }, i) => objs.push(
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE.w} ${PAGE.h}] /Resources << ${resources} >> /Contents ${first + 1 + i * 2} 0 R /Annots [${links.map((l) =>
-      `<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [${l.x} ${PAGE.h - l.y - l.h} ${l.x + l.w} ${PAGE.h - l.y}] /A << /S /URI /URI ${quote(l.url)} >> >>`).join(" ")}] >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${size.w} ${size.h}] /Resources << ${resources} >> /Contents ${first + 1 + i * 2} 0 R /Annots [${links.map((l) =>
+      `<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [${l.x} ${size.h - l.y - l.h} ${l.x + l.w} ${size.h - l.y}] /A << /S /URI /URI ${quote(l.url)} >> >>`).join(" ")}] >>`,
     packed("", binary(content)),
   ));
   let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";

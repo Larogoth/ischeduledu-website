@@ -1,6 +1,4 @@
-import { inOrder } from "../../../app/src/engine/duty";
 import { formatRange } from "../../../app/src/engine/time";
-import { PALETTE, type Block, type Schedule } from "../../../app/src/engine/types";
 import { freeSlots, lunchOf } from "./review";
 import {
   classSlots, count, dayNames, groupsIn, has, isAway, look, lunchSlot, overlap, shortDays, slotsOf, spanOf,
@@ -135,19 +133,5 @@ export function colorOf(s: School, p: Part): string {
   return gradeColor(s, look(s).group.get(p.lesson?.groups[0] ?? "")?.grade);
 }
 
-// ---- into iSchedulEDU ----
-
-const LUNCH = "#FFCF33", QUIET = "#C3C8D4";
-/** One day as an iSchedulEDU schedule. Each class gets its own color, so they're easy to tell apart. */
-export function asSchedule(parts: Part[], name: string, duties: { name: string; start: number; end: number }[] = []): Schedule {
-  const colors = PALETTE.map((p) => p.hex).filter((c) => c !== LUNCH && c !== QUIET);
-  const used = new Map<string, string>();
-  const color = (n: string) => used.get(n) ?? (used.set(n, colors[used.size % colors.length]), used.get(n)!);
-  const blocks: Block[] = parts.filter((p) => p.kind !== "nothing").map((p, i) => ({
-    id: `b${i}`, name: p.name.slice(0, 80), start: p.start, end: p.end, alert: true, color: p.kind === "lunch" ? LUNCH : p.kind === "class" ? color(p.name) : QUIET,
-  }));
-  duties.forEach((d, i) => blocks.push({ id: `d${i}`, name: d.name.slice(0, 80), start: d.start, end: d.end, alert: true, color: "#FF9A3D", duty: "me" }));
-  return { id: "s", name, blocks: inOrder(blocks) };
-}
 export const dutiesOf = (s: School, t: Teacher, day: number) => s.duties.filter((d) => d.who[day]?.includes(t.id));
 export const periodsOf = (s: School, l: Lesson) => slotsOf(s, l).map((x) => x.name).join(" and ");

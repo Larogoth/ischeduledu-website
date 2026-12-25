@@ -20,6 +20,8 @@ export interface Schedule {
   id: string;
   name: string;
   blocks: Block[];
+  /** The school and person it came from, when the office sent it. A newer copy then replaces it. */
+  from?: string;
 }
 
 export interface Rotation {

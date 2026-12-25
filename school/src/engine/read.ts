@@ -209,13 +209,14 @@ export function cellsOf(readings: Reading[]): Cell[] {
 
 // ---- making a school out of it ----
 
-export const bareSchool = (name = "", cycle: Cycle = "same", days = 1): School => ({ v: 1, name, cycle, days, bells: [], grades: [], groups: [], subjects: [], teachers: [], lessons: [], duties: [] });
+export const bareSchool = (name = "", cycle: Cycle = "same", days = 1): School => ({ v: 1, name, how: "scratch", cycle, days, from: "", to: "", bells: [], grades: [], groups: [], subjects: [], teachers: [], lessons: [], duties: [], specialDays: [], ticks: [] });
 export const newTeacher = (name: string, more: Partial<Teacher> = {}): Teacher => ({ id: uid(), name, room: "", subjects: [], grades: [], own: null, planning: 1, away: [], lunch: null, helps: [], ...more });
 export const newGrade = (name: string, bell: string): Grade => ({ id: uid(), name, bell, lunch: null, needs: [], specials: { slots: [], from: [], together: true } });
 
 /** One reading for each day of the cycle, or one for every day. */
 export function toSchool(readings: Reading[], cells: Cell[], cycle: Cycle, name = ""): School {
   const s = bareSchool(name || readings[0].title.split("\n")[0].slice(0, 60), cycle, cycle === "same" ? 1 : readings.length);
+  s.how = "sheet";
   const first = readings[0];
   const mean = new Map(cells.map((c) => [c.text, c.meaning]));
   const get = (t: string): Meaning => mean.get(t) ?? { kind: "nothing", sure: true };

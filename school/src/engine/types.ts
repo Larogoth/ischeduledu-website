@@ -1,4 +1,4 @@
-import { LETTERS, uid as longId, type Minutes } from "../../../app/src/engine/types";
+import { LETTERS, uid as longId, type ISODate, type Minutes } from "../../../app/src/engine/types";
 
 // One school's master schedule. A lesson is a class of students with a teacher at a time, on some of the cycle's days.
 // No student is ever named here: the smallest thing is a class, like 5A.
@@ -84,12 +84,31 @@ export interface Duty {
   /** Teachers on it, for each day of the cycle. */
   who: string[][];
 }
+/** A delay, an early release or an assembly: the usual bells, made to fit the time there is. */
+export interface SpecialDay {
+  id: string;
+  name: string;
+  /** Minutes later than usual that school starts. */
+  late: Minutes;
+  /** Minutes earlier than usual that it lets out. */
+  early: Minutes;
+  event: { name: string; start: Minutes; end: Minutes } | null;
+  /** Periods left out that day. */
+  skip: string[];
+  /** Times set by hand. */
+  set: Record<string, [Minutes, Minutes]>;
+}
 export type Cycle = "same" | "week" | "letters";
 export interface School {
   v: 1;
   name: string;
+  /** How it was started, so the guide shows the right steps. */
+  how: "sheet" | "scratch" | "sample";
   cycle: Cycle;
   days: number;
+  /** First and last day of school, for A/B days. */
+  from: ISODate;
+  to: ISODate;
   bells: Bell[];
   grades: Grade[];
   groups: Group[];
@@ -97,6 +116,9 @@ export interface School {
   teachers: Teacher[];
   lessons: Lesson[];
   duties: Duty[];
+  specialDays: SpecialDay[];
+  /** Things ticked off in the guide. */
+  ticks: string[];
 }
 
 export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];

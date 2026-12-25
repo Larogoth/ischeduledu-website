@@ -138,6 +138,24 @@ export function review(s: School): Problem[] {
   }
 
   // Duties
+  for (const duty of s.duties) {
+    for (const id of new Set(duty.who.flat())) {
+      const t = k.teacher.get(id);
+      if (!t) continue;
+      let days = 0, hungry = 0, clash: Lesson | undefined;
+      for (let d = 0; d < s.days; d++) {
+        if (!duty.who[d]?.includes(id)) continue;
+        // A few minutes at the start or end of class is normal. More than ten means someone else has the class.
+        const l = placed.find((x) => x.teachers.includes(id) && has(x.days, d) && Math.min(span.get(x.id)!.end, duty.end) - Math.max(span.get(x.id)!.start, duty.start) > 10);
+        if (l) { clash ??= l; days |= 1 << d; }
+        const lunch = lunchOf(s, t, d).slot;
+        if (lunch && overlap(lunch, duty)) hungry |= 1 << d;
+      }
+      const first = (m: number) => Math.log2(m & -m);
+      if (clash) out.push({ kind: "duty", serious: false, day: first(days), lessons: [clash.id], teacher: id, text: `${t.name} has ${duty.name} during ${nameOf(s, clash)}${when(s, days)}.` });
+      if (hungry) out.push({ kind: "duty", serious: false, day: first(hungry), lessons: [], teacher: id, text: `${t.name} has ${duty.name} during lunch${when(s, hungry)}.` });
+    }
+  }
   for (let i = 0; i < s.duties.length; i++) {
     const duty = s.duties[i];
     for (let d = 0; d < s.days; d++) {
