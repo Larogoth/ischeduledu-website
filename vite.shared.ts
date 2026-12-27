@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync, existsSync, copyFileSync, cpSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -39,6 +40,18 @@ function serviceWorker(home: string, outDir: string, own: string): Plugin {
   };
 }
 
+/**
+ * The day the app itself last changed. With the day of the build here instead, publishing only the website
+ * would make a new version of the app, and everyone would be asked to update for nothing.
+ */
+function changedOn() {
+  try {
+    const day = execFileSync("git", ["log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%d", "--", "app"], { cwd: __dirname, env: { ...process.env, TZ: "UTC" }, encoding: "utf8" }).trim();
+    if (day) return day;
+  } catch { /* built from a copy without its history */ }
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function appConfig(name: "app" | "school"): UserConfig {
   const home = `/${name}/`, outDir = join(__dirname, "dist", name);
   return {
@@ -48,7 +61,7 @@ export function appConfig(name: "app" | "school"): UserConfig {
     publicDir: join(__dirname, "app/public"),
     // The site's Tailwind setup doesn't apply here.
     css: { postcss: { plugins: [] } },
-    define: { __BUILT__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
+    define: { __BUILT__: JSON.stringify(changedOn()) },
     build: { outDir, emptyOutDir: true, target: "es2020" },
     plugins: [react(), serviceWorker(home, outDir, join(__dirname, name))],
   };
