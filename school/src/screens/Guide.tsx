@@ -4,7 +4,7 @@ import { Icon } from "../../../app/src/ui/bits";
 import { FOR, STEPS, isDone, leftIn } from "../guide";
 import { change, setUi, useMaybeSchool, useUi } from "../store";
 
-export function Guide() {
+export function Guide({ onGo }: { onGo: () => void }) {
   const s = useMaybeSchool();
   const { step, guide } = useUi();
   const [loose, setLoose] = useState<string[]>([]); // with no school started yet, ticks are only for show
@@ -32,7 +32,7 @@ export function Guide() {
           <p className="kicker dim">Step {step + 1} of {STEPS.length}</p>
           <h2>{at.name}</h2>
           <p className="lead-text">{at.what}</p>
-          {at.go && (s ? <button className="btn primary" onClick={() => { setUi({ guide: true }); go(at.to); }}>{at.go}<Icon name="right" /></button> : null)}
+          {at.go && (s ? <button className="btn primary" onClick={() => { setUi({ guide: true }); onGo(); go(at.to); }}>{at.go}<Icon name="right" /></button> : null)}
           <fieldset className="checks">
             <legend>Before you go on</legend>
             {at.checks.map((c) => {

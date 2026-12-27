@@ -48,6 +48,7 @@ button { cursor: pointer; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: 24px; font-weight: 600; letter-spacing: -.02em; line-height: 1; text-decoration: none; }
 .brand b { font-weight: 850; }
 .brand span { padding-top: 4px; }
+.brand svg { flex: none; }
 .top .wrap > nav { display: flex; gap: 4px; margin-left: auto; }
 .top nav a { color: var(--ink); text-decoration: none; font-weight: 650; padding: 10px 13px 7px; border-radius: 10px; }
 .top nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
@@ -74,8 +75,10 @@ button { cursor: pointer; }
   .foot .wrap { grid-template-columns: 1fr 1fr; }
   .foot .wrap > :first-child { grid-column: 1 / -1; }
 }
-@media (max-width: 420px) { .brand { font-size: 20px; gap: 7px; } .brand svg { width: 32px; height: 32px; } .top .btn { padding-inline: 13px; font-size: 16px; } .top .wrap { gap: 6px; } .wrap { width: calc(100% - 32px); } }
+@media (max-width: 960px) { .wide-only { display: none; } }
+@media (max-width: 480px) { .brand { font-size: 20px; gap: 7px; } .brand svg { width: 32px; height: 32px; } .top .btn { padding-inline: 12px; font-size: 16px; } .top .wrap { gap: 6px; } .wrap { width: calc(100% - 32px); } }
 
+@media (max-width: 389px) { .top .brand svg { width: 27px; height: 27px; } .top .btn { padding-inline: 10px; } .menu summary { padding-inline: 4px; } }
 @media (max-width: 370px) { .top .btn { display: none; } }
 
 /* home: hero */

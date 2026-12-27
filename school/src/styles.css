@@ -53,6 +53,10 @@ input[type=checkbox] { accent-color: #17874B; }
 @media (max-width: 700px) { .step-bar { padding: 12px; } .step-bar p span { display: block; margin: 0; } .step-bar .head-tools { grid-column: 1 / -1; } .step-bar .icon-btn { margin-left: auto; } }
 
 /* small parts */
+/* A name can be one long word. */
+body { overflow-wrap: break-word; }
+.chip, .meter > div > * { min-width: 0; max-width: 100%; }
+.chip, .stack > .btn, .lunches i { overflow-wrap: anywhere; }
 .counter .icon-btn { width: 42px; height: 42px; color: var(--ink); }
 .counter output { min-width: 1.6em; text-align: center; font-size: 19px; font-variant-numeric: tabular-nums; }
 .note.good { background: none; padding-inline: 0; font-weight: 650; } .note.good .icon { color: var(--ok); }
