@@ -62,6 +62,7 @@ button { cursor: pointer; }
 .last + .foot, main:has(> .last) + .foot { margin-top: 0; border: 0; }
 .foot .wrap { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 36px 28px; }
 .foot p { color: var(--dim); margin-top: 12px; }
+.badge { display: block; width: 230px; margin-top: 20px; } .badge img { display: block; width: 100%; height: auto; }
 .foot nav { display: grid; align-content: start; justify-items: start; }
 .foot h2 { font-size: 16px; letter-spacing: 0; margin-bottom: 8px; }
 .foot nav a { color: var(--dim); text-decoration: none; padding: 6px 0 4px; }
