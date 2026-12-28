@@ -27,6 +27,12 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
             <a className="brand" href="/" aria-label="iSchedulEDU home"><Logo size={38} /><span>iSchedul<b>EDU</b></span></a>
             <p>Made by a teacher, for teachers.</p>
             <CoffeeButton />
+            {/* PeerPush looks for this link on the home page. Without it, the listing there stops being verified. */}
+            {path === "/" && (
+              <a className="badge" href="https://peerpush.com/p/ischeduledu" target="_blank" rel="noopener">
+                <img src="https://peerpush.com/p/ischeduledu/badge.png" alt="iSchedulEDU on PeerPush" width="230" height="65" loading="lazy" />
+              </a>
+            )}
           </div>
           <nav aria-label="Site"><h2>Site</h2>{school && <a href={SCHOOL}>Open the schedule maker</a>}<a href="/app/">Open the {school && "teacher "}app</a>{links}<a href="/privacy-policy/">Privacy</a></nav>
           <nav aria-label="What it does"><h2>What it does</h2>
