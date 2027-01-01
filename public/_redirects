@@ -1,5 +1,12 @@
 # The first line that matches wins. Files in dist/ are served before any of these.
 
+# ischeduledu.com only points here. Schedules are saved in the browser under the .app address, so nobody should use the
+# app on .com. The ! sends every page and file on, and the code after a # in a link goes along too.
+http://ischeduledu.com/*       https://ischeduledu.app/:splat  301!
+https://ischeduledu.com/*      https://ischeduledu.app/:splat  301!
+http://www.ischeduledu.com/*   https://ischeduledu.app/:splat  301!
+https://www.ischeduledu.com/*  https://ischeduledu.app/:splat  301!
+
 # The web app (see app/README.md)
 /app/*                /app/index.html   200
 
